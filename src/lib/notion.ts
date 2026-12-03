@@ -2,6 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import process from "node:process";
 import {
+  APIErrorCode,
   Client,
   collectPaginatedAPI,
   isFullBlock,
@@ -161,25 +162,55 @@ export const getPosts = async (
   cacheLife("hours");
   cacheTag("posts");
 
-  const response = await notion.dataSources.query({
-    data_source_id: databaseId,
-    filter: { and: BASE_FILTER },
-    sorts: [{ property: "Date", direction: "descending" }],
-    page_size: query.pageSize,
-    start_cursor: query.cursor,
-  });
+  try {
+    const response = await notion.dataSources.query({
+      data_source_id: databaseId,
+      filter: { and: BASE_FILTER },
+      sorts: [{ property: "Date", direction: "descending" }],
+      page_size: query.pageSize,
+      start_cursor: query.cursor,
+    });
 
-  const posts =
-    response.object === "list"
-      ? response.results.filter(isFullPage).map(getPageMeta)
-      : [];
+    const posts =
+      response.object === "list"
+        ? response.results.filter(isFullPage).map(getPageMeta)
+        : [];
 
-  return {
-    posts,
-    nextCursor: response.next_cursor,
-    hasMore: response.has_more,
-  };
+    return {
+      posts,
+      nextCursor: response.next_cursor,
+      hasMore: response.has_more,
+    };
+  } catch (error) {
+    /*
+     * 「这个游标不合法」与「Notion 这次挂了」必须分开：前者降级回第一页并提示，
+     * 后者抛出去进错误页。判定只能在这里做——跨过 `'use cache'` 边界后，
+     * 原始错误会被换成只带 digest 的通用 `Error`（生产构建还会隐去 message），
+     * 调用方拿到的对象里已经没有任何 Notion 信息。
+     */
+    if (isInvalidCursorError(error)) {
+      return {
+        posts: [],
+        nextCursor: null,
+        hasMore: false,
+        invalidCursor: true,
+      };
+    }
+    throw error;
+  }
 };
+
+/**
+ * Notion 对畸形游标回 `validation_error`（HTTP 400）。
+ *
+ * 按字段判，不靠 `instanceof APIResponseError`，也不用 SDK 自带的 `isAPIResponseError`——
+ * 两者都依赖类身份（后者内部仍是 `instanceof NotionClientErrorBase`），而 Turbopack 打包后
+ * 本模块引到的类与 SDK 内部抛错用的类不是同一个实例，两个守卫都会静默返回假。
+ */
+function isInvalidCursorError(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  return (error as { code?: unknown }).code === APIErrorCode.ValidationError;
+}
 
 export const getPost = async (slug: string): Promise<PostMeta | null> => {
   "use cache";

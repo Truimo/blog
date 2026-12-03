@@ -32,8 +32,3 @@ export function textColorClass(
   }
   return undefined;
 }
-
-/** Maps a Notion tag color name to a tag badge class. */
-export function tagColorClass(color: string): string {
-  return `tag-${color}`;
-}

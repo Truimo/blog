@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FriendAvatar } from "@/components/client/friend-avatar";
 import { blogLink, blogName, friends } from "@/lib/site-info";
 import type { Friend } from "@/types";
 
@@ -45,16 +46,7 @@ function Item({ friend }: { friend: Friend }) {
       rel="noopener noreferrer"
       className="group flex min-h-11 flex-col items-center rounded-xl border border-separator bg-surface px-4 py-5 transition-colors hover:border-link focus-visible:border-link"
     >
-      <span className="mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-canvas ring-1 ring-separator/60">
-        {/* biome-ignore lint/performance/noImgElement: external avatars from many hosts */}
-        <img
-          src={friend.avatar}
-          alt=""
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          className="h-16 w-16 object-cover"
-        />
-      </span>
+      <FriendAvatar src={friend.avatar} name={friend.name} />
       <span className="line-clamp-2 w-full text-center text-callout text-ink leading-snug transition-colors group-hover:text-link">
         {friend.name}
       </span>

@@ -29,7 +29,6 @@ const styles = `
     font-size: 1.5rem;
     font-weight: 700;
     color: #636366;
-    opacity: 0.6;
   }
   .title {
     margin: 0.5rem 0 0;
@@ -70,6 +69,11 @@ const styles = `
     outline: 2px solid #0369a1;
     outline-offset: 3px;
   }
+  /* 与 globals.css 的减动效策略一致：只停过渡，不动内容 */
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; }
+    html { scroll-behavior: auto !important; }
+  }
   @media (prefers-color-scheme: dark) {
     body { background-color: #0a0a0a; color: #f5f5f7; }
     .code { color: #a1a1a6; }
@@ -109,7 +113,10 @@ export default function GlobalError({
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: scoped static styles for the fallback document */}
         <style dangerouslySetInnerHTML={{ __html: styles }} />
         <div className="card">
-          <p className="code">500</p>
+          {/* 编号只是标记，与 not-found / error 的 StatePage 一致：不进读屏顺序 */}
+          <p className="code" aria-hidden="true">
+            500
+          </p>
           <h1 className="title">页面出错了</h1>
           <p className="message">
             渲染这个页面时出了问题，再试一次通常就好了。

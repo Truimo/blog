@@ -5,7 +5,12 @@ import { Code } from "@/components/notion/blocks/code";
 import { Column, ColumnList } from "@/components/notion/blocks/column";
 import { Embed } from "@/components/notion/blocks/embed";
 import { EquationBlock } from "@/components/notion/blocks/equation";
-import { Heading, type HeadingLevel } from "@/components/notion/blocks/heading";
+import {
+  Heading,
+  type HeadingContent,
+  type HeadingLevel,
+  headingId,
+} from "@/components/notion/blocks/heading";
 import { BulletList, NumberList } from "@/components/notion/blocks/list";
 import { Audio, FileLike, Img, Video } from "@/components/notion/blocks/media";
 import {
@@ -29,7 +34,7 @@ import type { Block } from "@/types";
 
 export function NotionRenderer({ blocks }: { blocks: Block[] }) {
   const ordered = assignOrders(blocks);
-  const headingLevels = normalizeHeadingLevels(blocks);
+  const headings = computeHeadings(blocks);
   return (
     <>
       {ordered.map(({ block, order }) => (
@@ -37,7 +42,7 @@ export function NotionRenderer({ blocks }: { blocks: Block[] }) {
           key={block.id}
           block={block}
           order={order}
-          headingLevels={headingLevels}
+          headings={headings}
         />
       ))}
     </>
@@ -51,14 +56,23 @@ function notionHeadingLevel(block: Block): number | null {
   return m ? Number(m[1]) : null;
 }
 
+/** 每个标题块算好的渲染层级与已去重的锚点 id */
+interface HeadingInfo {
+  level: HeadingLevel;
+  id?: string;
+}
+
 /**
- * 按整篇文档算标题层级，保证读屏大纲不跳级。
+ * 按整篇文档算标题层级与锚点，保证读屏大纲不跳级、同页不出重复 id。
  *
- * 规则：最浅的那一级落到 `h2`（页面标题是唯一的 `h1`），之后逐级 +1；
+ * 层级规则：最浅的那一级落到 `h2`（页面标题是唯一的 `h1`），之后逐级 +1；
  * 同时兜一道「最多只比上一个标题深一级」，因此表中缺 heading_3 也不会出现
  * `h2 → h4` 这种跳级。
+ *
+ * 锚点去重：整篇共用一个 `used` 计数表，因为文档里未知根块属于哪个子树，
+ * 只有一次性扫完才能保证全篇唯一。
  */
-function normalizeHeadingLevels(blocks: Block[]): Map<string, HeadingLevel> {
+function computeHeadings(blocks: Block[]): Map<string, HeadingInfo> {
   let shallowest = Number.POSITIVE_INFINITY;
   const scan = (list: Block[]) => {
     for (const block of list) {
@@ -69,9 +83,10 @@ function normalizeHeadingLevels(blocks: Block[]): Map<string, HeadingLevel> {
   };
   scan(blocks);
 
-  const levels = new Map<string, HeadingLevel>();
-  if (!Number.isFinite(shallowest)) return levels;
+  const headings = new Map<string, HeadingInfo>();
+  if (!Number.isFinite(shallowest)) return headings;
 
+  const used = new Map<string, number>();
   let previous = 1;
   const assign = (list: Block[]) => {
     for (const block of list) {
@@ -79,14 +94,34 @@ function normalizeHeadingLevels(blocks: Block[]): Map<string, HeadingLevel> {
       if (level !== null) {
         const desired = Math.min(2 + (level - shallowest), 5);
         const next = Math.max(2, Math.min(desired, previous + 1));
-        levels.set(block.id, next as HeadingLevel);
         previous = next;
+        const content = headingContent(block);
+        headings.set(block.id, {
+          level: next as HeadingLevel,
+          id: content ? headingId(content, used) : undefined,
+        });
       }
       if (block.has_children && block.children) assign(block.children);
     }
   };
   assign(blocks);
-  return levels;
+  return headings;
+}
+
+/** 取标题块的富文本内容（四个层级共用一套 type guard） */
+function headingContent(block: Block): HeadingContent["rich_text"] | null {
+  switch (block.type) {
+    case "heading_1":
+      return block.heading_1.rich_text;
+    case "heading_2":
+      return block.heading_2.rich_text;
+    case "heading_3":
+      return block.heading_3.rich_text;
+    case "heading_4":
+      return block.heading_4.rich_text;
+    default:
+      return null;
+  }
 }
 
 function assignOrders(blocks: Block[]): { block: Block; order: number }[] {
@@ -105,12 +140,12 @@ function RendererWithChildren({
   block,
   order,
   isHeaderRow,
-  headingLevels,
+  headings,
 }: {
   block: Block;
   order: number;
   isHeaderRow?: boolean;
-  headingLevels: Map<string, HeadingLevel>;
+  headings: Map<string, HeadingInfo>;
 }) {
   const children = block.has_children ? block.children : null;
   const orderedChildren = assignOrders(children ?? []);
@@ -124,7 +159,7 @@ function RendererWithChildren({
         block={child}
         order={childOrder}
         isHeaderRow={hasColumnHeader && idx === 0}
-        headingLevels={headingLevels}
+        headings={headings}
       />
     ),
   );
@@ -132,7 +167,7 @@ function RendererWithChildren({
     <RenderBlock
       block={block}
       order={order}
-      headingLevels={headingLevels}
+      headings={headings}
       isHeaderRow={isHeaderRow}
       isRowHeaderColumn={hasRowHeader}
     >
@@ -146,41 +181,59 @@ function RenderBlock({
   order,
   isHeaderRow,
   isRowHeaderColumn,
-  headingLevels,
+  headings,
   children,
 }: {
   block: Block;
   order: number;
   isHeaderRow?: boolean;
   isRowHeaderColumn?: boolean;
-  headingLevels: Map<string, HeadingLevel>;
+  headings: Map<string, HeadingInfo>;
   children?: ReactNode;
 }) {
-  const headingLevel = headingLevels.get(block.id) ?? 2;
+  const heading = headings.get(block.id);
+  const headingLevel = heading?.level ?? 2;
+  const headingAnchor = heading?.id;
   switch (block.type) {
     case "paragraph":
       return <Paragraph block={block}>{children}</Paragraph>;
     case "heading_1":
       return (
-        <Heading content={block.heading_1} level={headingLevel}>
+        <Heading
+          content={block.heading_1}
+          level={headingLevel}
+          id={headingAnchor}
+        >
           {children}
         </Heading>
       );
     case "heading_2":
       return (
-        <Heading content={block.heading_2} level={headingLevel}>
+        <Heading
+          content={block.heading_2}
+          level={headingLevel}
+          id={headingAnchor}
+        >
           {children}
         </Heading>
       );
     case "heading_3":
       return (
-        <Heading content={block.heading_3} level={headingLevel}>
+        <Heading
+          content={block.heading_3}
+          level={headingLevel}
+          id={headingAnchor}
+        >
           {children}
         </Heading>
       );
     case "heading_4":
       return (
-        <Heading content={block.heading_4} level={headingLevel}>
+        <Heading
+          content={block.heading_4}
+          level={headingLevel}
+          id={headingAnchor}
+        >
           {children}
         </Heading>
       );
@@ -205,11 +258,7 @@ function RenderBlock({
     case "equation":
       return <EquationBlock block={block} />;
     case "column_list":
-      return (
-        <ColumnList columnCount={children ? countColumns(block) : 1}>
-          {children}
-        </ColumnList>
-      );
+      return <ColumnList ratios={columnRatios(block)}>{children}</ColumnList>;
     case "column":
       return <Column block={block}>{children}</Column>;
     case "table":
@@ -268,6 +317,10 @@ function RenderBlock({
   }
 }
 
-function countColumns(block: Block): number {
-  return block.has_children ? (block.children?.length ?? 1) : 1;
+/** 各栏的宽比，顺序与 children 一致；没设置的栏用 undefined，由渲染端当 1 处理 */
+function columnRatios(block: Block): (number | undefined)[] | undefined {
+  if (!block.has_children || !block.children) return undefined;
+  return block.children.map((child) =>
+    child.type === "column" ? child.column.width_ratio : undefined,
+  );
 }

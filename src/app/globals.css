@@ -50,6 +50,9 @@
   /* 加载骨架：比分隔线更淡，但要在画布上看得见 */
   --color-skeleton: #c8c8cf; /* 1.53 */
 
+  /* 相对字号高度：Notion 页面图标与自定义 emoji 要跟所在行字高一致 */
+  --height-em: 1em;
+
   /* 字号节奏：字号 + 行高 + 字距成套定义，避免各处零散写 leading-* */
   /* 中文标题不给负字距：方块字互相贴住会让字与字粘连 */
   --text-display: clamp(2rem, 1.35rem + 2.6vw, 3.25rem);
@@ -121,7 +124,7 @@
 :root {
   color-scheme: light dark;
   /* 顶栏高度：.site-header 与 .main 的最小高度计算共用同一个值 */
-  --header-h: 3.5rem;
+  --header-h: 3rem;
 }
 
 html {
@@ -232,7 +235,11 @@ p {
   }
 }
 
-/* 顶栏：半透明画布 + 背景模糊。不支持模糊时退回不透明底色。 */
+/*
+ * 顶栏：48px、sticky、不透明画布底。
+ * 不加毛玻璃——导航是页面的固定骨架，不是浮在内容上的控件层；
+ * 半透明会让正文滚到顶栏下方时透出来，实测次级导航文字只有 3.81:1。
+ */
 .site-header {
   position: sticky;
   top: 0;
@@ -240,15 +247,6 @@ p {
   min-height: var(--header-h);
   border-bottom: 1px solid var(--color-separator);
   background-color: var(--color-canvas);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-}
-
-/* 仅在支持模糊时启用半透明，否则顶栏后面的内容会透出来又看不清 */
-@supports (backdrop-filter: blur(0)) or (-webkit-backdrop-filter: blur(0)) {
-  .site-header {
-    background-color: color-mix(in srgb, var(--color-canvas) 82%, transparent);
-  }
 }
 
 /* ---- 加载骨架 ---- */
@@ -479,107 +477,6 @@ p {
   }
   .notion-red-background {
     background-color: rgba(82, 46, 42, 1);
-  }
-}
-
-/* ---- 标签胶囊 ---- */
-/* 配色未改（浅色最低 10.00、深色最低 4.93，均达标），只统一成胶囊形状 */
-.tag-default,
-.tag-gray {
-  border-radius: 999px;
-  padding: 2px 8px;
-  color: rgb(29, 27, 22);
-  background-color: rgba(84, 72, 49, 0.08);
-}
-.tag-brown {
-  border-radius: 999px;
-  padding: 2px 8px;
-  color: rgb(68, 42, 30);
-  background-color: rgba(210, 162, 141, 0.35);
-}
-.tag-orange {
-  border-radius: 999px;
-  padding: 2px 8px;
-  color: rgb(73, 41, 14);
-  background-color: rgba(224, 124, 57, 0.27);
-}
-.tag-yellow {
-  border-radius: 999px;
-  padding: 2px 8px;
-  color: rgb(64, 44, 27);
-  background-color: rgba(236, 191, 66, 0.39);
-}
-.tag-green {
-  border-radius: 999px;
-  padding: 2px 8px;
-  color: rgb(28, 56, 41);
-  background-color: rgba(123, 183, 129, 0.27);
-}
-.tag-blue {
-  border-radius: 999px;
-  padding: 2px 8px;
-  color: rgb(24, 51, 71);
-  background-color: rgba(93, 165, 206, 0.27);
-}
-.tag-purple {
-  border-radius: 999px;
-  padding: 2px 8px;
-  color: rgb(65, 36, 84);
-  background-color: rgba(168, 129, 197, 0.27);
-}
-.tag-pink {
-  border-radius: 999px;
-  padding: 2px 8px;
-  color: rgb(76, 35, 55);
-  background-color: rgba(225, 136, 179, 0.27);
-}
-.tag-red {
-  border-radius: 999px;
-  padding: 2px 8px;
-  color: rgb(93, 23, 21);
-  background-color: rgba(244, 171, 159, 0.4);
-}
-
-@media (prefers-color-scheme: dark) {
-  .tag-default {
-    color: rgb(211, 211, 211);
-    background-color: rgba(255, 255, 255, 0.094);
-  }
-  .tag-gray {
-    color: rgba(255, 255, 255, 0.81);
-    background-color: rgba(255, 255, 255, 0.13);
-  }
-  .tag-brown {
-    color: rgba(255, 255, 255, 0.87);
-    background-color: rgba(184, 101, 67, 0.45);
-  }
-  .tag-orange {
-    color: rgba(255, 255, 255, 0.87);
-    background-color: rgba(233, 126, 35, 0.45);
-  }
-  .tag-yellow {
-    color: rgba(255, 255, 255, 0.87);
-    background-color: rgba(250, 177, 67, 0.5);
-  }
-  .tag-green {
-    color: rgba(255, 255, 255, 0.87);
-    background-color: rgba(45, 153, 100, 0.5);
-  }
-  .tag-blue {
-    color: rgba(255, 255, 255, 0.87);
-    background-color: rgba(51, 126, 169, 0.5);
-  }
-  .tag-purple {
-    color: rgba(255, 255, 255, 0.87);
-    background-color: rgba(168, 91, 242, 0.34);
-  }
-  .tag-pink {
-    color: rgba(255, 255, 255, 0.87);
-    background-color: rgba(220, 76, 145, 0.4);
-  }
-  .tag-red {
-    color: rgba(255, 255, 255, 0.87);
-    background-color: rgba(222, 85, 83, 0.45);
   }
 }
 
