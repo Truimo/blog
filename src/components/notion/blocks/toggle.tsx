@@ -11,11 +11,21 @@ export function Toggle({
   children?: ReactNode;
 }) {
   return (
-    <details>
-      <summary>
-        <RichText rich_text={block.toggle.rich_text} />
+    <details className="group/toggle my-1">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg py-1 leading-[1.75] transition-colors marker:content-none hover:text-link-hover md:min-h-9">
+        <span
+          aria-hidden="true"
+          className="inline-block shrink-0 text-ink-secondary text-xs transition-transform group-open/toggle:rotate-90 motion-reduce:transition-none"
+        >
+          ▶
+        </span>
+        <span className="min-w-0 break-words">
+          <RichText rich_text={block.toggle.rich_text} />
+        </span>
       </summary>
-      <BlockWrapper>{children}</BlockWrapper>
+      <div className="pl-6">
+        <BlockWrapper>{children}</BlockWrapper>
+      </div>
     </details>
   );
 }

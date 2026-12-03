@@ -1,44 +1,96 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
 
+/*
+ * 设计令牌
+ *
+ * 浅色值写在这里，深色模式在同一批变量上覆盖（见下方 prefers-color-scheme 块）。
+ * 这样每个令牌只有一处定义、一处覆盖，读取方（Tailwind 类与手写 CSS）都只认变量名。
+ *
+ * 括号内数字是该颜色在画布/表面上的 WCAG 对比度实测值（正文需 ≥ 4.5）。
+ */
 @theme {
   --font-sans:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
     "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
     "Noto Sans SC", "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji";
-  --font-serif:
-    "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC",
-    "Source Han Serif", source-han-serif-sc, SongTi SC, SimSum,
-    "Hiragino Sans GB", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
-    "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif;
   --font-mono:
     "OperatorMonoSSmLig Nerd Font", "Cascadia Code PL",
     "FantasqueSansMono Nerd Font", "operator mono", "JetBrainsMono",
     "Fira code Retina", "Fira code", "Consolas", Monaco, "Hannotate SC",
     monospace, -apple-system;
 
-  --color-accent: #0ea5e9;
-  --color-accent-strong: #0284c7;
-
+  /* 画布与表面 */
   --color-canvas: #f5f5f7;
   --color-surface: #ffffff;
-  --color-ink: #1d1d1f;
-  --color-ink-secondary: #6e6e73;
+
+  /* 文字 */
+  --color-ink: #1d1d1f; /* 15.46 / 16.83 */
+  --color-ink-secondary: #636366; /* 5.50 / 5.99 */
+
+  /* 分隔线：仅作装饰，不承载文字 */
   --color-separator: #d2d2d7;
 
-  --height-em: 1em;
+  /*
+   * 链接与焦点环共用一个蓝："可点"这件事只有一种颜色。
+   * 深色那套沿用原 accent-strong，浅色那套比 #0066cc 再深一档，
+   * 两者都过 4.5（焦点环只需 3:1），因此不为它单独开第五个蓝。
+   */
+  --color-link: #0369a1; /* 5.45 / 5.93 */
+  --color-link-hover: #075985; /* 6.95 / 7.56 */
+
+  /* 强调色：只作选中底与主按钮填充，不再承担链接或焦点色 */
+  --color-accent: #0066cc; /* 白字 5.57 */
+  --color-accent-hover: #004d99; /* 白字 8.33 */
+
+  /* 行内代码 */
+  --color-code-inline: #b91c1c; /* 5.10 / 5.48（压在行内代码底色上） */
+
+  /* 加载骨架：比分隔线更淡，但要在画布上看得见 */
+  --color-skeleton: #c8c8cf; /* 1.53 */
+
+  /* 字号节奏：字号 + 行高 + 字距成套定义，避免各处零散写 leading-* */
+  /* 中文标题不给负字距：方块字互相贴住会让字与字粘连 */
+  --text-display: clamp(2rem, 1.35rem + 2.6vw, 3.25rem);
+  --text-display--line-height: 1.1;
+
+  --text-title-2: 1.5rem;
+  --text-title-2--line-height: 1.25;
+
+  --text-title-3: 1.25rem;
+  --text-title-3--line-height: 1.35;
+
+  /* 正文：中文长文 1.75 行高 */
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.75;
+
+  --text-callout: 0.9375rem;
+  --text-callout--line-height: 1.55;
+
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.45;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-accent-strong: #38bdf8;
-
     --color-canvas: #0a0a0a;
     --color-surface: #1c1c1e;
-    --color-ink: #f5f5f7;
-    --color-ink-secondary: #a1a1a6;
+
+    --color-ink: #f5f5f7; /* 18.18 / 15.63 */
+    --color-ink-secondary: #a1a1a6; /* 7.70 / 6.61 */
+
     --color-separator: #38383a;
+
+    --color-link: #38bdf8; /* 9.24 / 7.94 */
+    --color-link-hover: #7dd3fc; /* 11.87 / 10.21 */
+
+    --color-accent: #2997ff; /* 画布字 6.57 */
+    --color-accent-hover: #63a9ff; /* 画布字 8.15 */
+
+    --color-code-inline: #f19990; /* 7.86 / 6.51 */
+
+    --color-skeleton: #38383f; /* 1.70 */
   }
 }
 
@@ -68,6 +120,8 @@
 
 :root {
   color-scheme: light dark;
+  /* 顶栏高度：.site-header 与 .main 的最小高度计算共用同一个值 */
+  --header-h: 3.5rem;
 }
 
 html {
@@ -76,12 +130,14 @@ html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
   scrollbar-gutter: stable;
+  /* 锚点落在粘性顶栏下方，而不是被它盖住 */
+  scroll-padding-top: calc(var(--header-h) + 1rem);
 }
 
 body {
   min-height: 100%;
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: var(--text-body);
+  line-height: 1.75;
   font-family: var(--font-sans), sans-serif;
   background-color: var(--color-canvas);
   color: var(--color-ink);
@@ -99,38 +155,139 @@ samp {
   font-size: 1em;
 }
 
+/* 长文换行：正文段落避免孤字（标题单独用 text-balance 类，见各页面） */
+p {
+  text-wrap: pretty;
+}
+
+/*
+ * 选中文字：淡染底 + 墨色字。
+ * 实底白字方案实测只有 2.77:1，这里两个方向都留出了十余倍余量。
+ */
 ::selection {
-  background-color: var(--color-accent);
-  color: #fff;
+  background-color: #d3eefb;
+  color: var(--color-ink); /* 13.94 */
+}
+
+@media (prefers-color-scheme: dark) {
+  ::selection {
+    background-color: #123a52;
+    color: var(--color-ink); /* 11.00 */
+  }
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-link);
+  outline-offset: 3px;
 }
 
+/* 跳到正文：默认不在视口内，键盘聚焦时才出现 */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 50;
+  transform: translateY(-200%);
+  border: 1px solid var(--color-separator);
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  padding: 0.625rem 1rem;
+  font-size: var(--text-callout);
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+  transition: transform 150ms ease-out;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link {
+    transition: none;
+  }
+}
+
+/*
+ * 全站内容列：列表页 max-w-3xl、正文页 max-w-2xl，各自在页面里收一层。
+ * 这里只定外层容器，不再用 max-w-6xl 把文字拉到 70 字/行。
+ */
 .main {
-  @apply relative m-auto max-w-6xl px-4 py-10;
-  min-height: calc(100vh - 3rem - 5rem);
+  @apply relative m-auto max-w-3xl px-4 py-10;
+  min-height: calc(100vh - var(--header-h) - 5rem);
 }
 
 .main .fill {
-  min-height: calc(100vh - 3rem - 7rem);
+  min-height: calc(100vh - var(--header-h) - 7rem);
 }
 
-/* 文章正文中的链接使用强调色 */
+/* 移动端地址栏收展时不跳：支持的浏览器用 dvh 覆盖上面的 vh 值 */
+@supports (height: 100dvh) {
+  .main {
+    min-height: calc(100dvh - var(--header-h) - 5rem);
+  }
+  .main .fill {
+    min-height: calc(100dvh - var(--header-h) - 7rem);
+  }
+}
+
+/* 顶栏：半透明画布 + 背景模糊。不支持模糊时退回不透明底色。 */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: var(--header-h);
+  border-bottom: 1px solid var(--color-separator);
+  background-color: var(--color-canvas);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+/* 仅在支持模糊时启用半透明，否则顶栏后面的内容会透出来又看不清 */
+@supports (backdrop-filter: blur(0)) or (-webkit-backdrop-filter: blur(0)) {
+  .site-header {
+    background-color: color-mix(in srgb, var(--color-canvas) 82%, transparent);
+  }
+}
+
+/* ---- 加载骨架 ---- */
+.skeleton-bar {
+  border-radius: 999px;
+  background-color: var(--color-skeleton);
+}
+
+/* 文章正文中的链接使用链接色 */
 .article-body a {
-  color: var(--color-accent-strong);
+  color: var(--color-link);
+  text-underline-offset: 2px;
+}
+
+.article-body a:hover {
+  color: var(--color-link-hover);
+}
+
+/*
+ * 锚点落点：留出页头高度，深链不会被粘性页头盖住。
+ * 写在全局而不是各标题的 inline style 里，任何带 id 的元素都受益。
+ */
+.article-body :is(h2, h3, h4, h5)[id] {
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+
+/* 表格最后一行不再画分隔线，避免与外层圆角边框叠成两像素 */
+.article-body table tr:last-child td,
+.article-body table tr:last-child th {
+  border-bottom: 0;
 }
 
 .notion-code {
   background-color: rgba(135, 131, 120, 0.15);
-  color: #eb5757;
+  color: var(--color-code-inline);
   border-radius: 4px;
   padding: 0.2em 0.4em;
   font-size: 85%;
 }
-
 .notion-code + .notion-code {
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
@@ -152,77 +309,93 @@ samp {
   }
 }
 
-/* Signature draw animation */
+/*
+ * 签名：描线一次后停在完成态，颜色跟随正文墨色。
+ * 动效默认不发生在减少动效偏好下：写在 no-preference 里，
+ * 而不是先动再全部推到 0.01ms。
+ */
 .signature {
-  --signature-color: oklab(0% 0 0);
   float: right;
   margin-left: calc(var(--spacing) * 4);
 }
 
-@media (prefers-color-scheme: dark) {
-  .signature {
-    --signature-color: oklab(100% 0 0);
-  }
-}
-
 .signature path {
+  stroke: var(--color-ink);
+  fill: transparent;
+  stroke-width: 0.25mm;
   stroke-dasharray: 880;
   stroke-dashoffset: 880;
-  stroke-width: 0.25mm;
-  fill: transparent;
-  stroke: var(--signature-color);
-  animation: drawSignature 6s linear infinite both;
 }
 
 @keyframes drawSignature {
   0% {
     stroke-dashoffset: 880;
-  }
-  15% {
     fill: transparent;
   }
-  35%,
-  75% {
+  60% {
     stroke-dashoffset: 0;
-    fill: var(--signature-color);
-  }
-  90%,
-  to {
-    stroke-dashoffset: 880;
     fill: transparent;
+  }
+  to {
+    stroke-dashoffset: 0;
+    fill: var(--color-ink);
   }
 }
 
-/* ---- Notion dynamic text colors (light + dark via media query) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .signature path {
+    animation: drawSignature 3.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+}
+
+/* 减少动效：直接停在完成态，不允许停在半截 */
+@media (prefers-reduced-motion: reduce) {
+  .signature path {
+    stroke-dashoffset: 0;
+    fill: var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Notion 动态文字色 ---- */
+/* 浅色值按对比度重新调过（原值最低只有 2.53），色相保持不变 */
 .notion-gray {
-  color: rgba(120, 119, 116, 1);
+  color: rgba(111, 110, 106, 1); /* 4.69 */
 }
 .notion-brown {
-  color: rgba(159, 107, 83, 1);
+  color: rgba(143, 96, 73, 1); /* 4.90 */
 }
 .notion-orange {
-  color: rgba(217, 115, 13, 1);
+  color: rgba(163, 90, 9, 1); /* 4.79 */
 }
 .notion-yellow {
-  color: rgba(203, 145, 47, 1);
+  color: rgba(138, 100, 32, 1); /* 4.91 */
 }
 .notion-green {
-  color: rgba(68, 131, 97, 1);
+  color: rgba(61, 118, 88, 1); /* 4.91 */
 }
 .notion-blue {
-  color: rgba(51, 126, 169, 1);
+  color: rgba(47, 114, 153, 1); /* 4.84 */
 }
 .notion-purple {
-  color: rgba(144, 101, 176, 1);
+  color: rgba(131, 90, 159, 1); /* 4.91 */
 }
 .notion-pink {
-  color: rgba(193, 76, 138, 1);
+  color: rgba(173, 67, 121, 1); /* 5.00 */
 }
 .notion-red {
-  color: rgba(212, 76, 71, 1);
+  color: rgba(184, 68, 63, 1); /* 4.90 */
 }
 
-/* ---- Notion dynamic background colors ---- */
+/* ---- Notion 动态背景色 ---- */
 .notion-gray-background {
   background-color: rgba(248, 248, 247, 1);
 }
@@ -271,13 +444,13 @@ samp {
     color: rgba(55, 154, 211, 1);
   }
   .notion-purple {
-    color: rgba(157, 104, 211, 1);
+    color: rgba(173, 132, 226, 1);
   }
   .notion-pink {
-    color: rgba(209, 87, 150, 1);
+    color: rgba(222, 116, 172, 1);
   }
   .notion-red {
-    color: rgba(223, 84, 82, 1);
+    color: rgba(233, 117, 115, 1);
   }
 
   .notion-gray-background {
@@ -309,59 +482,60 @@ samp {
   }
 }
 
-/* ---- Tag badge colors ---- */
+/* ---- 标签胶囊 ---- */
+/* 配色未改（浅色最低 10.00、深色最低 4.93，均达标），只统一成胶囊形状 */
 .tag-default,
 .tag-gray {
-  border-radius: 4px;
-  padding: 2px 6px;
+  border-radius: 999px;
+  padding: 2px 8px;
   color: rgb(29, 27, 22);
   background-color: rgba(84, 72, 49, 0.08);
 }
 .tag-brown {
-  border-radius: 4px;
-  padding: 2px 6px;
+  border-radius: 999px;
+  padding: 2px 8px;
   color: rgb(68, 42, 30);
   background-color: rgba(210, 162, 141, 0.35);
 }
 .tag-orange {
-  border-radius: 4px;
-  padding: 2px 6px;
+  border-radius: 999px;
+  padding: 2px 8px;
   color: rgb(73, 41, 14);
   background-color: rgba(224, 124, 57, 0.27);
 }
 .tag-yellow {
-  border-radius: 4px;
-  padding: 2px 6px;
+  border-radius: 999px;
+  padding: 2px 8px;
   color: rgb(64, 44, 27);
   background-color: rgba(236, 191, 66, 0.39);
 }
 .tag-green {
-  border-radius: 4px;
-  padding: 2px 6px;
+  border-radius: 999px;
+  padding: 2px 8px;
   color: rgb(28, 56, 41);
   background-color: rgba(123, 183, 129, 0.27);
 }
 .tag-blue {
-  border-radius: 4px;
-  padding: 2px 6px;
+  border-radius: 999px;
+  padding: 2px 8px;
   color: rgb(24, 51, 71);
   background-color: rgba(93, 165, 206, 0.27);
 }
 .tag-purple {
-  border-radius: 4px;
-  padding: 2px 6px;
+  border-radius: 999px;
+  padding: 2px 8px;
   color: rgb(65, 36, 84);
   background-color: rgba(168, 129, 197, 0.27);
 }
 .tag-pink {
-  border-radius: 4px;
-  padding: 2px 6px;
+  border-radius: 999px;
+  padding: 2px 8px;
   color: rgb(76, 35, 55);
   background-color: rgba(225, 136, 179, 0.27);
 }
 .tag-red {
-  border-radius: 4px;
-  padding: 2px 6px;
+  border-radius: 999px;
+  padding: 2px 8px;
   color: rgb(93, 23, 21);
   background-color: rgba(244, 171, 159, 0.4);
 }
@@ -409,29 +583,52 @@ samp {
   }
 }
 
-/* ---- Code card ---- */
+/* ---- Mermaid 图表画布 ---- */
+.mermaid-canvas {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-separator);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-block: 0.5rem;
+  text-align: center;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8125rem;
+  color: var(--color-ink-secondary);
+  line-height: 1.6;
+}
+
+.mermaid-canvas svg {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---- 代码卡片 ---- */
 .code-card {
   position: relative;
-  background-color: #e1e4e8;
-  border-radius: 4px;
-  padding: 1rem;
+  background-color: #ececed;
+  border: 1px solid var(--color-separator);
+  border-radius: 12px;
+  padding: 1.25rem;
   overflow: hidden;
 }
 
 @media (prefers-color-scheme: dark) {
   .code-card {
-    background-color: #24292e;
+    background-color: #1c2026;
   }
 }
 
-.code-card .shiki {
+.code-card .shiki,
+.code-card pre {
   background-color: transparent !important;
+  margin: 0;
 }
 
-.code-card .shiki code {
+.code-card pre code {
   font-size: 14px;
-  line-height: 1.6;
-  font-family: var(--font-mono), serif;
+  line-height: 1.7;
+  font-family: var(--font-mono), monospace;
 }
 
 .code-card .language-tip {
@@ -439,7 +636,14 @@ samp {
   top: 0;
   right: 0;
   font-size: 0.75em;
-  padding: 0.25em 0.75em;
+  padding: 0.375em 0.75em;
   color: var(--color-ink-secondary);
   user-select: none;
+  pointer-events: none;
+}
+
+/* 代码块与可横向滚动的表格：细滚动条，不支持时退回系统默认 */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-separator) transparent;
 }

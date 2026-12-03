@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { MouseEvent } from "react";
 
 /**
- * Navigates back in browser history. Renders as a link to the site root so it
- * still does something useful before hydration or without JavaScript.
+ * 返回：有历史就回到来处，否则（直接打开分享链接）回首页。
+ * 用 `next/link` 而不是裸 `<a>`，让静态壳内的跳转走客户端路由；
+ * `href` 仍然是真实的 `/`，未水合时也做了正确的事。
  */
 export function BackButton({ label }: { label: string }) {
   const router = useRouter();
@@ -18,12 +20,12 @@ export function BackButton({ label }: { label: string }) {
   };
 
   return (
-    <a
+    <Link
       href="/"
       onClick={onClick}
-      className="cursor-pointer rounded-sm border border-separator px-4 py-2 text-ink text-sm transition-colors hover:border-accent hover:text-accent-strong"
+      className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-separator px-4 text-callout text-ink transition-colors hover:border-link hover:text-link-hover"
     >
       {label}
-    </a>
+    </Link>
   );
 }

@@ -3,9 +3,8 @@
 import { useEffect } from "react";
 import { blogName } from "@/lib/site-info";
 
-// global-error replaces the root layout, so global CSS is unavailable.
-// Inline styles (with a manual prefers-color-scheme switch) keep the
-// site's flat look consistent.
+// global-error 会替换根布局，因此全站 CSS 不可用。这里的值必须与
+// globals.css 里的令牌手工保持一致（深色模式同样如此）。
 const styles = `
   :root { color-scheme: light dark; }
   body {
@@ -23,42 +22,72 @@ const styles = `
   .card {
     text-align: center;
     padding: 0 1rem;
+    max-width: 28rem;
+  }
+  .code {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #636366;
+    opacity: 0.6;
   }
   .title {
-    font-size: 3.75rem;
+    margin: 0.5rem 0 0;
+    font-size: 1.5rem;
     font-weight: 700;
-    letter-spacing: -0.02em;
-    margin: 0;
-    color: #6e6e73;
+    color: #1d1d1f;
   }
   .message {
-    margin: 1rem 0 0;
-    color: #6e6e73;
-    word-break: break-all;
+    margin: 0.75rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    color: #636366;
+    word-break: break-word;
   }
-  .digest { font-size: 0.85em; opacity: 0.8; }
-  .retry {
-    margin-top: 2rem;
-    display: inline-block;
-    padding: 0.5rem 1rem;
-    font-size: 0.875rem;
-    color: #1d1d1f;
-    background: none;
-    border: 1px solid #d2d2d7;
-    border-radius: 4px;
+  .actions { margin-top: 2rem; display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    font-size: 0.9375rem;
+    font-family: inherit;
+    color: #ffffff;
+    background: #0066cc;
+    border: 1px solid #0066cc;
+    border-radius: 999px;
     cursor: pointer;
     text-decoration: none;
   }
-  .retry:hover {
-    border-color: #0ea5e9;
-    color: #0284c7;
+  .button:hover { background: #004d99; border-color: #004d99; }
+  .button.secondary {
+    color: #1d1d1f;
+    background: transparent;
+    border-color: #d2d2d7;
+  }
+  .button.secondary:hover { border-color: #0369a1; color: #0369a1; }
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid #0369a1;
+    outline-offset: 3px;
   }
   @media (prefers-color-scheme: dark) {
     body { background-color: #0a0a0a; color: #f5f5f7; }
-    .title { color: #a1a1a6; }
+    .code { color: #a1a1a6; }
+    .title { color: #f5f5f7; }
     .message { color: #a1a1a6; }
-    .retry { color: #f5f5f7; border-color: #38383a; }
-    .retry:hover { border-color: #38bdf8; color: #38bdf8; }
+    .button {
+      color: #0a0a0a;
+      background: #2997ff;
+      border-color: #2997ff;
+    }
+    .button:hover { background: #63a9ff; border-color: #63a9ff; }
+    .button.secondary {
+      color: #f5f5f7;
+      background: transparent;
+      border-color: #38383a;
+    }
+    .button.secondary:hover { border-color: #38bdf8; color: #38bdf8; }
+    a:focus-visible, button:focus-visible { outline-color: #38bdf8; }
   }
 `;
 
@@ -80,21 +109,19 @@ export default function GlobalError({
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: scoped static styles for the fallback document */}
         <style dangerouslySetInnerHTML={{ __html: styles }} />
         <div className="card">
-          <p className="title">出错了</p>
+          <p className="code">500</p>
+          <h1 className="title">页面出错了</h1>
           <p className="message">
-            页面渲染出错，请稍后重试。
-            {error.digest ? (
-              <span className="digest"> ({error.digest})</span>
-            ) : null}
+            渲染这个页面时出了问题，再试一次通常就好了。
           </p>
-          <button type="button" className="retry" onClick={retry}>
-            重试
-          </button>
-          <p className="message">
-            <a className="retry" href="/">
+          <div className="actions">
+            <button type="button" className="button" onClick={retry}>
+              重试
+            </button>
+            <a className="button secondary" href="/">
               返回首页 - {blogName}
             </a>
-          </p>
+          </div>
         </div>
       </body>
     </html>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BackButton } from "@/components/client/back-button";
 import { NotionRenderer } from "@/components/notion/notion-renderer";
 import { Category, PostCopyright, Tags, Time } from "@/components/post-meta";
 import { getPage, getPost, getPostSlugs } from "@/lib/notion";
@@ -10,7 +11,31 @@ import {
   blogLink,
   blogTitle,
 } from "@/lib/site-info";
+import { clsxm } from "@/lib/utils";
 import type { Block } from "@/types";
+
+/** 标题区比正文宽一档，让标题与摘要能排得开 */
+const HEADER_WIDTH = "mx-auto max-w-3xl";
+/** 正文阅读宽度：约 40 个汉字/行（约 672px） */
+const READING_WIDTH = "mx-auto max-w-2xl";
+
+/** 骨架正文行数：贴近一屏半真实长文，页脚不会先被推开再拉回 */
+const SKELETON_LINES = [
+  "l1",
+  "l2",
+  "l3",
+  "l4",
+  "l5",
+  "l6",
+  "l7",
+  "l8",
+  "l9",
+  "l10",
+  "l11",
+  "l12",
+  "l13",
+  "l14",
+];
 
 export async function generateStaticParams() {
   const slugs = await getPostSlugs();
@@ -95,29 +120,34 @@ async function PostContent({
         // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD with escaped angle brackets
         dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
-      <div className="mx-auto max-w-3xl 2xl:max-w-4xl">
+      <div className={HEADER_WIDTH}>
         <header>
-          <p className="break-words text-ink-secondary text-sm leading-normal">
+          <p className="text-caption text-ink-secondary">
             <Category category={post.category} />
           </p>
-          <h1 className="mt-1 font-bold text-3xl leading-tight tracking-tight md:text-4xl">
+          <h1 className="mt-2 break-words text-balance font-bold text-ink text-title-2 md:text-display">
             {post.title}
           </h1>
           {post.excerpt.length > 0 && (
-            <p className="mt-2 break-words text-ink-secondary leading-normal">
+            <p className="mt-3 break-words text-callout text-ink-secondary leading-relaxed">
               {post.excerpt}
             </p>
           )}
-          <p className="mt-3 space-x-2 break-words border-separator border-b pb-3 text-ink-secondary text-sm leading-normal">
+          <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-separator border-b pb-4 text-caption text-ink-secondary">
             <Time datetime={post.date} />
             <span aria-hidden="true">•</span>
             <Tags tags={post.tags} />
           </p>
         </header>
-        <article className="article-body mt-6">
+      </div>
+      <div className={READING_WIDTH}>
+        <article className="article-body mt-8">
           <NotionRenderer blocks={blocks as Block[]} />
         </article>
         <PostCopyright slug={post.slug} title={post.title} />
+        <div className="mt-10 print:hidden">
+          <BackButton label="← 返回首页" />
+        </div>
       </div>
     </>
   );
@@ -125,15 +155,26 @@ async function PostContent({
 
 function PostSkeleton() {
   return (
-    <div className="mx-auto max-w-3xl animate-pulse 2xl:max-w-4xl">
-      <div className="h-4 w-1/4 rounded bg-separator/40" />
-      <div className="mt-3 h-10 w-3/4 rounded bg-separator/40" />
-      <div className="mt-3 h-4 w-1/2 rounded bg-separator/40" />
-      <div className="mt-6 space-y-3">
-        <div className="h-4 w-full rounded bg-separator/40" />
-        <div className="h-4 w-full rounded bg-separator/40" />
-        <div className="h-4 w-2/3 rounded bg-separator/40" />
+    <output
+      className={`${HEADER_WIDTH} block`}
+      aria-busy="true"
+      aria-live="polite"
+    >
+      <span className="sr-only">正在加载文章</span>
+      <div className="skeleton-bar h-3 w-1/4 motion-safe:animate-pulse" />
+      <div className="skeleton-bar mt-4 h-9 w-3/4 motion-safe:animate-pulse" />
+      <div className="skeleton-bar mt-3 h-4 w-1/2 motion-safe:animate-pulse" />
+      <div className={`${READING_WIDTH} mt-8 space-y-3`}>
+        {SKELETON_LINES.map((k, idx) => (
+          <div
+            key={k}
+            className={clsxm(
+              "skeleton-bar h-4 motion-safe:animate-pulse",
+              idx % 5 === 4 ? "w-2/3" : "w-full",
+            )}
+          />
+        ))}
       </div>
-    </div>
+    </output>
   );
 }

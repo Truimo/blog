@@ -1,6 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
-import Script from "next/script";
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import {
@@ -10,8 +10,8 @@ import {
   blogLink,
   blogName,
   blogTitle,
+  umamiId,
   umamiScript,
-  umamiId
 } from "@/lib/site-info";
 
 import "./globals.css";
@@ -41,6 +41,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // 让浏览器自带的滚动条与表单控件跟随系统深浅；静态导出，不会把路由变动态
+  colorScheme: "light dark",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f5f5f7" },
     { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
@@ -60,15 +62,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="antialiased">
+        <a className="skip-link" href="#main">
+          跳到正文
+        </a>
         <Header />
-        <main className="main">{children}</main>
+        <main className="main" id="main" tabIndex={-1}>
+          {children}
+        </main>
         <Footer />
         <Analytics />
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: static console greeting
           dangerouslySetInnerHTML={{
             __html:
-              'console.log("%c Truimo\'s Blog %c https://github.com/Truimo/blog ", "color: #fff; margin: 1em 0; padding: 5px 0; background: #0ea5e9;", "margin: 1em 0; padding: 5px 0; background: #efefef;");',
+              'console.log("%c Truimo\'s Blog %c https://github.com/Truimo/blog ", "color: #fff; margin: 1em 0; padding: 5px 0; background: #0369a1;", "margin: 1em 0; padding: 5px 0; background: #efefef;");',
           }}
         />
         <Script

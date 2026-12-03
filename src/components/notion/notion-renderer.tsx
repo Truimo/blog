@@ -5,7 +5,7 @@ import { Code } from "@/components/notion/blocks/code";
 import { Column, ColumnList } from "@/components/notion/blocks/column";
 import { Embed } from "@/components/notion/blocks/embed";
 import { EquationBlock } from "@/components/notion/blocks/equation";
-import { Heading } from "@/components/notion/blocks/heading";
+import { Heading, type HeadingLevel } from "@/components/notion/blocks/heading";
 import { BulletList, NumberList } from "@/components/notion/blocks/list";
 import { Audio, FileLike, Img, Video } from "@/components/notion/blocks/media";
 import {
@@ -29,13 +29,64 @@ import type { Block } from "@/types";
 
 export function NotionRenderer({ blocks }: { blocks: Block[] }) {
   const ordered = assignOrders(blocks);
+  const headingLevels = normalizeHeadingLevels(blocks);
   return (
     <>
       {ordered.map(({ block, order }) => (
-        <RendererWithChildren key={block.id} block={block} order={order} />
+        <RendererWithChildren
+          key={block.id}
+          block={block}
+          order={order}
+          headingLevels={headingLevels}
+        />
       ))}
     </>
   );
+}
+
+const NOTION_HEADING = /^heading_([1-4])$/;
+
+function notionHeadingLevel(block: Block): number | null {
+  const m = NOTION_HEADING.exec(block.type);
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * 按整篇文档算标题层级，保证读屏大纲不跳级。
+ *
+ * 规则：最浅的那一级落到 `h2`（页面标题是唯一的 `h1`），之后逐级 +1；
+ * 同时兜一道「最多只比上一个标题深一级」，因此表中缺 heading_3 也不会出现
+ * `h2 → h4` 这种跳级。
+ */
+function normalizeHeadingLevels(blocks: Block[]): Map<string, HeadingLevel> {
+  let shallowest = Number.POSITIVE_INFINITY;
+  const scan = (list: Block[]) => {
+    for (const block of list) {
+      const level = notionHeadingLevel(block);
+      if (level !== null && level < shallowest) shallowest = level;
+      if (block.has_children && block.children) scan(block.children);
+    }
+  };
+  scan(blocks);
+
+  const levels = new Map<string, HeadingLevel>();
+  if (!Number.isFinite(shallowest)) return levels;
+
+  let previous = 1;
+  const assign = (list: Block[]) => {
+    for (const block of list) {
+      const level = notionHeadingLevel(block);
+      if (level !== null) {
+        const desired = Math.min(2 + (level - shallowest), 5);
+        const next = Math.max(2, Math.min(desired, previous + 1));
+        levels.set(block.id, next as HeadingLevel);
+        previous = next;
+      }
+      if (block.has_children && block.children) assign(block.children);
+    }
+  };
+  assign(blocks);
+  return levels;
 }
 
 function assignOrders(blocks: Block[]): { block: Block; order: number }[] {
@@ -54,10 +105,12 @@ function RendererWithChildren({
   block,
   order,
   isHeaderRow,
+  headingLevels,
 }: {
   block: Block;
   order: number;
   isHeaderRow?: boolean;
+  headingLevels: Map<string, HeadingLevel>;
 }) {
   const children = block.has_children ? block.children : null;
   const orderedChildren = assignOrders(children ?? []);
@@ -71,6 +124,7 @@ function RendererWithChildren({
         block={child}
         order={childOrder}
         isHeaderRow={hasColumnHeader && idx === 0}
+        headingLevels={headingLevels}
       />
     ),
   );
@@ -78,6 +132,7 @@ function RendererWithChildren({
     <RenderBlock
       block={block}
       order={order}
+      headingLevels={headingLevels}
       isHeaderRow={isHeaderRow}
       isRowHeaderColumn={hasRowHeader}
     >
@@ -91,38 +146,41 @@ function RenderBlock({
   order,
   isHeaderRow,
   isRowHeaderColumn,
+  headingLevels,
   children,
 }: {
   block: Block;
   order: number;
   isHeaderRow?: boolean;
   isRowHeaderColumn?: boolean;
+  headingLevels: Map<string, HeadingLevel>;
   children?: ReactNode;
 }) {
+  const headingLevel = headingLevels.get(block.id) ?? 2;
   switch (block.type) {
     case "paragraph":
       return <Paragraph block={block}>{children}</Paragraph>;
     case "heading_1":
       return (
-        <Heading content={block.heading_1} level={1}>
+        <Heading content={block.heading_1} level={headingLevel}>
           {children}
         </Heading>
       );
     case "heading_2":
       return (
-        <Heading content={block.heading_2} level={2}>
+        <Heading content={block.heading_2} level={headingLevel}>
           {children}
         </Heading>
       );
     case "heading_3":
       return (
-        <Heading content={block.heading_3} level={3}>
+        <Heading content={block.heading_3} level={headingLevel}>
           {children}
         </Heading>
       );
     case "heading_4":
       return (
-        <Heading content={block.heading_4} level={4}>
+        <Heading content={block.heading_4} level={headingLevel}>
           {children}
         </Heading>
       );

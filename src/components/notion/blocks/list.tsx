@@ -3,8 +3,37 @@ import type {
   NumberedListItemBlockObjectResponse,
 } from "@notionhq/client/build/src/api-endpoints.js";
 import type { ReactNode } from "react";
-import { InlineBlock } from "@/components/notion/blocks/layout";
 import { RichText } from "@/components/notion/rich-text";
+import { colorClass } from "@/lib/colors";
+import { clsxm } from "@/lib/utils";
+
+/**
+ * 列表项：标记放在一个定宽列里，折行后文字与首行左对齐（悬挂缩进），
+ * 而不是缩到标记的下方。标记本身不进读屏。
+ */
+function ListRow({
+  marker,
+  color,
+  children,
+}: {
+  marker: ReactNode;
+  color?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={clsxm("flex gap-2.5 py-1 leading-[1.75]", colorClass(color))}
+    >
+      <span
+        aria-hidden="true"
+        className="min-w-5 shrink-0 select-none text-right text-ink-secondary tabular-nums"
+      >
+        {marker}
+      </span>
+      <div className="min-w-0 flex-1 break-words">{children}</div>
+    </div>
+  );
+}
 
 export function BulletList({
   block,
@@ -15,11 +44,10 @@ export function BulletList({
 }) {
   return (
     <>
-      <InlineBlock color={block.bulleted_list_item.color}>
-        <span className="font-bold">&nbsp;&bull;&nbsp;</span>
+      <ListRow marker="•" color={block.bulleted_list_item.color}>
         <RichText rich_text={block.bulleted_list_item.rich_text} />
-      </InlineBlock>
-      <div className="pl-[1em]">{children}</div>
+      </ListRow>
+      {children && <div className="pl-7">{children}</div>}
     </>
   );
 }
@@ -85,13 +113,13 @@ export function NumberList({
   const format = item.list_format ?? "numbers";
   return (
     <>
-      <InlineBlock color={item.color}>
-        <span className="font-bold">
-          &nbsp;{formatOrder(order + start, format)}.&nbsp;
-        </span>
+      <ListRow
+        marker={`${formatOrder(order + start, format)}.`}
+        color={item.color}
+      >
         <RichText rich_text={item.rich_text} />
-      </InlineBlock>
-      <div className="pl-[1em]">{children}</div>
+      </ListRow>
+      {children && <div className="pl-7">{children}</div>}
     </>
   );
 }

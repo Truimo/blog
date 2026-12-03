@@ -16,13 +16,13 @@ pnpm dev
 
 ### Environment
 
-| Variable                    | Description                              |
-| --------------------------- | ---------------------------------------- |
-| `NOTION_KEY`                | Notion integration secret / 集成密钥     |
-| `NOTION_DATABASE_ID`        | Notion database ID for posts / 文章数据库 ID |
-| `NOTION_CREATOR_ID`         | Notion user ID of the blog owner / 博主 Notion 用户 ID |
-| `UPSTASH_REDIS_REST_URL`    | Upstash Redis REST URL                   |
-| `UPSTASH_REDIS_REST_TOKEN`  | Upstash Redis REST token                 |
+| Variable                   | Description                                            |
+| -------------------------- | ------------------------------------------------------ |
+| `NOTION_KEY`               | Notion integration secret / 集成密钥                   |
+| `NOTION_DATABASE_ID`       | Notion database ID for posts / 文章数据库 ID           |
+| `NOTION_CREATOR_ID`        | Notion user ID of the blog owner / 博主 Notion 用户 ID |
+| `UPSTASH_REDIS_REST_URL`   | Upstash Redis REST URL                                 |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST token                               |
 
 > `NOTION_CREATOR_ID` is required to serve file-backed images and videos;
 > without it those requests return 404.
@@ -30,14 +30,14 @@ pnpm dev
 
 ## Scripts
 
-| Command           | Action                              |
-| ----------------- | ----------------------------------- |
-| `pnpm dev`        | Start the dev server / 启动开发服务器 |
-| `pnpm build`      | Production build / 生产构建          |
-| `pnpm start`      | Serve the production build / 运行生产构建 |
-| `pnpm lint`       | Biome check / 代码检查               |
-| `pnpm format`     | Biome format (write) / 格式化        |
-| `pnpm typecheck`  | `tsc --noEmit` / 类型检查            |
+| Command          | Action                                    |
+| ---------------- | ----------------------------------------- |
+| `pnpm dev`       | Start the dev server / 启动开发服务器     |
+| `pnpm build`     | Production build / 生产构建               |
+| `pnpm start`     | Serve the production build / 运行生产构建 |
+| `pnpm lint`      | Biome check / 代码检查                    |
+| `pnpm format`    | Biome format (write) / 格式化             |
+| `pnpm typecheck` | `tsc --noEmit` / 类型检查                 |
 
 ## License
 

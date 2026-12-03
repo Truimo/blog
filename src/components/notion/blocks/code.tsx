@@ -19,7 +19,7 @@ export function Code({ block }: { block: CodeBlockObjectResponse }) {
     <BlockWrapper>
       <CodeHighlighter lang={block.code.language} text={text} />
       {block.code.caption.length > 0 && (
-        <InlineBlock className="mt-1 text-ink-secondary text-sm">
+        <InlineBlock className="mt-1.5 text-caption text-ink-secondary">
           <RichText rich_text={block.code.caption} />
         </InlineBlock>
       )}

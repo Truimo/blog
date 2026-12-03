@@ -7,9 +7,10 @@ export function Embed({ block }: { block: EmbedBlockObjectResponse }) {
       href={block.embed.url}
       target="_blank"
       rel="noreferrer"
-      className="my-2 block break-all rounded-sm border border-separator bg-surface p-2 text-ink-secondary text-sm transition-colors hover:border-accent hover:text-accent-strong"
+      className="my-3 flex min-h-11 items-center gap-2 rounded-xl border border-separator bg-surface px-4 py-3 text-callout text-ink-secondary transition-colors hover:border-link hover:text-link-hover"
     >
-      Embed: {block.embed.url}
+      <span aria-hidden="true">🔗</span>
+      <span className="break-all">Embed: {block.embed.url}</span>
     </a>
   );
 }

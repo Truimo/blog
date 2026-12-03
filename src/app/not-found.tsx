@@ -1,24 +1,22 @@
 import type { Metadata } from "next";
-import { blogName } from "@/lib/site-info";
+import Link from "next/link";
+import { StatePage, stateButtonClass } from "@/components/layout/state-page";
 
 export const metadata: Metadata = {
-  title: "404",
+  title: "页面未找到",
   description: "页面未找到",
 };
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center text-center">
-      <p className="font-bold text-6xl text-ink-secondary tracking-tight">
-        404
-      </p>
-      <p className="mt-4 text-ink-secondary">你要找的页面不存在或已被移动。</p>
-      <a
-        className="mt-8 rounded-sm border border-separator px-4 py-2 text-ink text-sm transition-colors hover:border-accent hover:text-accent-strong"
-        href="/"
-      >
-        返回首页 - {blogName}
-      </a>
-    </div>
+    <StatePage
+      code="404"
+      title="页面不存在"
+      description="链接可能已经失效，或者这篇内容被移动、删除了。"
+    >
+      <Link className={stateButtonClass} href="/">
+        返回首页
+      </Link>
+    </StatePage>
   );
 }

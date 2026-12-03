@@ -53,10 +53,10 @@ export function BookmarkCard({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex rounded-sm border border-separator no-underline transition-colors hover:border-accent"
+      className="flex rounded-xl border border-separator bg-surface no-underline transition-colors hover:border-link"
     >
-      <div className="flex-[4] overflow-hidden px-3.5 pt-3 pb-3.5 text-left">
-        <p className="mb-0.5 min-h-6 overflow-hidden text-ellipsis whitespace-nowrap text-[14px] text-ink leading-5">
+      <div className="flex-[4] overflow-hidden px-4 pt-3.5 pb-4 text-left">
+        <p className="mb-1 min-h-6 overflow-hidden text-ellipsis whitespace-nowrap font-medium text-[14px] text-ink leading-5">
           {title}
         </p>
         {description && (
