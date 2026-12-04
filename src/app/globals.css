@@ -1314,6 +1314,14 @@
   padding-left: 1.35rem;
 }
 
+.article-body ul {
+  list-style: disc;
+}
+
+.article-body ol {
+  list-style: decimal;
+}
+
 .article-body li {
   margin-block: 0.35em;
   padding-left: 0.25rem;
