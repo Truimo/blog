@@ -1,12 +1,23 @@
 import "server-only";
 import process from "node:process";
-import { isFullBlock } from "@notionhq/client";
+import { APIErrorCode, isFullBlock } from "@notionhq/client";
 import type { BlockObjectResponse } from "@notionhq/client/build/src/api-endpoints.js";
 import { getBlockObject } from "@/lib/notion";
 
 export type NotionFileBlockType = "audio" | "file" | "image" | "pdf" | "video";
 
 const { NOTION_CREATOR_ID: CREATOR_ID = "your-creator-id" } = process.env;
+const UUID_PATTERN =
+  /^[0-9a-f]{32}$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isNotFoundNotionError(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  const code = (error as { code?: unknown }).code;
+  return (
+    code === APIErrorCode.ObjectNotFound ||
+    code === APIErrorCode.ValidationError
+  );
+}
 
 /**
  * Internal Notion file URLs are signed and expire. Re-resolve the block on
@@ -46,20 +57,35 @@ export async function notionFileResponse(
   allowedTypes: readonly NotionFileBlockType[],
   label: string,
 ): Promise<Response> {
+  if (!UUID_PATTERN.test(blockId)) {
+    return new Response("Not Found", { status: 404 });
+  }
+
   try {
     const block = await getBlockObject(blockId);
 
-    if (!isFullBlock(block) || block.created_by.id !== CREATOR_ID) {
+    if (!block || !isFullBlock(block) || block.created_by.id !== CREATOR_ID) {
       return new Response("Not Found", { status: 404 });
     }
 
     for (const type of allowedTypes) {
       const url = signedFileUrl(block, type);
-      if (url) return Response.redirect(url, 302);
+      if (url) {
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location: url,
+            "Cache-Control": "private, no-store",
+          },
+        });
+      }
     }
 
     return new Response("Not Found", { status: 404 });
   } catch (error) {
+    if (isNotFoundNotionError(error)) {
+      return new Response("Not Found", { status: 404 });
+    }
     console.error(`File GET error (${label}):`, error);
     return new Response(`Failed to GET ${label}`, { status: 500 });
   }

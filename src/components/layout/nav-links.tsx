@@ -38,38 +38,26 @@ function NavItems({ activeHref }: { activeHref?: string }) {
           </li>
         );
       })}
-      {utilityLinks.map((link) =>
-        link.external ? (
-          <li key={link.href}>
-            <a
-              className="site-nav__link"
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {link.label}
-              <span className="sr-only">（在新标签页打开）</span>
-            </a>
-          </li>
-        ) : (
-          <li key={link.href}>
-            <a
-              className="site-nav__link"
-              href={link.href}
-              type="application/rss+xml"
-            >
-              {link.label}
-            </a>
-          </li>
-        ),
-      )}
+      {utilityLinks.map((link) => (
+        <li key={link.href}>
+          <a
+            className="site-nav__link"
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {link.label}
+            <span className="sr-only">（在新标签页打开）</span>
+          </a>
+        </li>
+      ))}
     </ul>
   );
 }
 
 /**
  * 不读取 pathname 的完整导航。
- * 静态壳在未知动态段下等待 pathname 时，用它保证品牌头与四个入口仍完整可见。
+ * 静态壳在未知动态段下等待 pathname 时，用它保证品牌头与三个入口仍完整可见。
  */
 export function StaticNavLinks() {
   return <NavItems />;

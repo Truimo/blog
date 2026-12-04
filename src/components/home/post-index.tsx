@@ -79,6 +79,7 @@ export async function PostIndex({
 
   const data = await loadPosts(cursorStr);
   const degraded = cursorStr !== undefined && data.degraded;
+  const isFirstPage = !cursorStr || degraded;
 
   if (data.posts.length === 0) {
     return (
@@ -117,8 +118,8 @@ export async function PostIndex({
             <ol className="post-list">
               {posts.map((post, index) => (
                 <PostRow
-                  featured={groupIndex === 0 && index === 0}
-                  key={post.slug}
+                  featured={isFirstPage && groupIndex === 0 && index === 0}
+                  key={post.id}
                   post={post}
                 />
               ))}
@@ -176,9 +177,10 @@ function Pagination({
   currentCursor: string | undefined;
   trail: string[];
 }) {
-  const chain = currentCursor ? [...trail, currentCursor] : trail;
+  const chain = currentCursor ? [...trail, currentCursor] : [];
   const prevHref = buildHref(chain.slice(0, -1));
-  const nextHref = nextCursor ? buildHref([...chain, nextCursor]) : null;
+  const nextHref =
+    hasMore && nextCursor ? buildHref([...chain, nextCursor]) : null;
 
   return (
     <div className="archive__footer">
@@ -211,11 +213,7 @@ function Pagination({
 
 export function PostIndexSkeleton() {
   return (
-    <output
-      aria-busy="true"
-      aria-live="polite"
-      className="post-groups motion-safe:animate-pulse"
-    >
+    <output aria-busy="true" aria-live="polite" className="post-groups">
       <span className="sr-only">正在加载文章列表</span>
       <div className="year-group">
         <div className="year-group__label">
@@ -225,10 +223,12 @@ export function PostIndexSkeleton() {
           {SKELETON_ROWS.map((key) => (
             <li className="post-row" key={key}>
               <div className="post-row__item">
-                <div className="skeleton-bar h-5 w-2/3" />
-                <div className="skeleton-bar h-4 w-full" />
-                <div className="skeleton-bar h-4 w-5/6" />
-                <div className="skeleton-bar h-3 w-1/3" />
+                <div className="post-row__body">
+                  <div className="skeleton-bar h-5 w-2/3" />
+                  <div className="skeleton-bar h-4 w-full" />
+                  <div className="skeleton-bar h-4 w-5/6" />
+                  <div className="skeleton-bar h-3 w-1/3" />
+                </div>
               </div>
             </li>
           ))}

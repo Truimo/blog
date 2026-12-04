@@ -8,6 +8,7 @@ import type {
 } from "@notionhq/client/build/src/api-endpoints.js";
 import { BlockWrapper, InlineBlock } from "@/components/notion/blocks/layout";
 import { RichText } from "@/components/notion/rich-text";
+import { safeHref } from "@/lib/url";
 
 function Caption({ caption }: { caption: RichTextItemResponse[] }) {
   if (caption.length === 0) return null;
@@ -67,10 +68,15 @@ export function Video({ block }: { block: VideoBlockObjectResponse }) {
         <video
           src={url}
           controls
+          playsInline
           preload="metadata"
           className="max-w-full bg-surface"
         />
-        <Caption caption={video.caption} />
+        {video.caption.length > 0 && (
+          <figcaption className="mt-1.5 text-caption text-ink-tertiary">
+            <RichText rich_text={video.caption} />
+          </figcaption>
+        )}
       </figure>
     </BlockWrapper>
   );
@@ -98,6 +104,16 @@ export function Audio({ block }: { block: AudioBlockObjectResponse }) {
  * URLs expire (~1h), so internal files proxy through the file API route,
  * which re-resolves the block on demand.
  */
+function externalFilename(rawUrl: string, fallback: string): string {
+  try {
+    const pathname = new URL(rawUrl).pathname;
+    const segment = pathname.split("/").pop();
+    return segment ? decodeURIComponent(segment) : fallback;
+  } catch {
+    return rawUrl.split("/").pop() || fallback;
+  }
+}
+
 export function FileLike({
   block,
   kind,
@@ -111,24 +127,36 @@ export function FileLike({
       : (block as FileBlockObjectResponse).file;
   const name =
     content.type === "external"
-      ? content.external.url.split("/").pop() || "file"
+      ? externalFilename(content.external.url, kind)
       : ((content as { name?: string }).name ?? `${kind}`);
-  const url =
+  const rawUrl =
     content.type === "external"
       ? content.external.url
       : `/api/notion/file/${block.id}`;
+  const href = safeHref(rawUrl);
+  const label = (
+    <>
+      <span aria-hidden="true">{kind === "pdf" ? "PDF" : "FILE"}</span>
+      <span className="break-all">{name}</span>
+    </>
+  );
   return (
     <BlockWrapper className="my-6">
-      <a
-        href={url}
-        target="_blank"
-        rel="noreferrer"
-        className="inline-flex min-h-11 items-center gap-2 border-b border-separator py-2 text-callout text-ink transition-colors hover:border-accent hover:text-link-hover"
-      >
-        <span aria-hidden="true">{kind === "pdf" ? "PDF" : "FILE"}</span>
-        <span className="break-all">{name}</span>
-        <span className="sr-only">（在新标签页打开）</span>
-      </a>
+      {href ? (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-2 border-b border-separator py-2 text-callout text-ink transition-colors hover:border-accent hover:text-link-hover"
+        >
+          {label}
+          <span className="sr-only">（在新标签页打开）</span>
+        </a>
+      ) : (
+        <span className="inline-flex min-h-11 items-center gap-2 border-b border-separator py-2 text-callout text-ink-secondary">
+          {label}
+        </span>
+      )}
       <Caption caption={content.caption} />
     </BlockWrapper>
   );

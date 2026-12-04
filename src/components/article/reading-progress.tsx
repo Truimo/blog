@@ -5,9 +5,9 @@
 export function ReadingProgress() {
   return (
     <div
-      className="article-reading-progress sticky z-10 mb-px h-px overflow-hidden bg-separator/40 print:hidden"
+      className="article-reading-progress fixed inset-x-0 z-30 h-[2px] overflow-hidden bg-transparent print:hidden"
       style={{
-        top: "calc(var(--header-h) + 1px)",
+        top: "var(--header-h)",
       }}
       aria-hidden="true"
     >

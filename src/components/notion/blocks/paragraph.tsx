@@ -12,6 +12,13 @@ export function Paragraph({
   children?: ReactNode;
 }) {
   if (block.type !== "paragraph") return null;
+  if (
+    block.paragraph.rich_text.length === 0 &&
+    !block.paragraph.icon &&
+    !children
+  ) {
+    return null;
+  }
   return (
     <>
       <InlineBlock color={block.paragraph.color}>

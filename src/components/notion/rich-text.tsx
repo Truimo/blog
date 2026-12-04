@@ -8,6 +8,7 @@ import type {
 import katex from "katex";
 import type { ReactNode } from "react";
 import { textAnnotationClasses, textColorClass } from "@/lib/colors";
+import { safeHref } from "@/lib/url";
 import { clsxm } from "@/lib/utils";
 
 export function RichText({ rich_text }: { rich_text: RichTextItemResponse[] }) {
@@ -38,15 +39,16 @@ function Text({
     textAnnotationClasses(text.annotations),
     textColorClass(text.annotations),
   );
+  const href = text.text.link ? safeHref(text.text.link.url) : undefined;
 
-  if (text.text.link) {
+  if (href) {
     return (
       <a
         className={clsxm(
           cls,
           "underline decoration-current/40 underline-offset-2 hover:decoration-current",
         )}
-        href={text.text.link.url}
+        href={href}
         rel="noopener noreferrer"
         target="_blank"
       >
@@ -66,7 +68,7 @@ function Text({
 }
 
 /**
- * Notion 的粗体/斜体/删除线是语义，不只是样式。
+ * Notion 的粗体/斜体/删除线/行内代码是语义，不只是样式。
  * 保留样式类，同时换成对应的原生元素，读屏才能正确强调与省略。
  */
 function AnnotatedText({
@@ -79,11 +81,12 @@ function AnnotatedText({
   children: ReactNode;
 }) {
   let node: ReactNode = children;
+  if (annotations.code) node = <code>{node}</code>;
   if (annotations.strikethrough) node = <del>{node}</del>;
   if (annotations.underline) node = <u>{node}</u>;
   if (annotations.italic) node = <em>{node}</em>;
   if (annotations.bold) node = <strong>{node}</strong>;
-  return <span className={className}>{node}</span>;
+  return className ? <span className={className}>{node}</span> : node;
 }
 
 function Mention({
@@ -101,7 +104,7 @@ function Mention({
     return (
       // biome-ignore lint/performance/noImgElement: tiny inline custom emoji
       <img
-        className="inline-block object-contain"
+        className="notion-inline-icon inline-block object-contain"
         style={{ width: "1em", height: "1em" }}
         src={m.custom_emoji.url}
         alt={m.custom_emoji.name}
@@ -112,21 +115,31 @@ function Mention({
 
   // All other mentions (user/date/page/database/link_preview/…) carry a
   // plain_text fallback; link it when an href exists.
-  if (mention.href) {
+  const href = mention.href ? safeHref(mention.href) : undefined;
+  if (href) {
+    const isExternal = /^https?:\/\//i.test(href);
     return (
       <a
         className={clsxm(
           cls,
           "underline decoration-current/40 underline-offset-2 hover:decoration-current",
         )}
-        href={mention.href}
-        rel="noopener noreferrer"
+        href={href}
+        rel={isExternal ? "noopener noreferrer" : undefined}
+        target={isExternal ? "_blank" : undefined}
       >
-        {mention.plain_text}
+        <AnnotatedText annotations={mention.annotations}>
+          {mention.plain_text}
+        </AnnotatedText>
+        {isExternal && <span className="sr-only">（在新标签页打开）</span>}
       </a>
     );
   }
-  return <span className={cls}>{mention.plain_text}</span>;
+  return (
+    <AnnotatedText annotations={mention.annotations} className={cls}>
+      {mention.plain_text}
+    </AnnotatedText>
+  );
 }
 
 function InlineEquation({
@@ -134,7 +147,7 @@ function InlineEquation({
 }: {
   equation: EquationRichTextItemResponse & RichTextItemResponseCommon;
 }) {
-  let html: string;
+  let html: string | null = null;
   try {
     html = katex.renderToString(equation.equation.expression, {
       throwOnError: false,
@@ -142,7 +155,16 @@ function InlineEquation({
       strict: "ignore",
     });
   } catch {
-    html = equation.equation.expression;
+    html = null;
+  }
+  if (html === null) {
+    return (
+      <code
+        className={clsxm("font-mono", textColorClass(equation.annotations))}
+      >
+        {equation.equation.expression}
+      </code>
+    );
   }
   return (
     <span

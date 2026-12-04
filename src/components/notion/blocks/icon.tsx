@@ -13,7 +13,7 @@ function imgNode(src: string, srcSetDark?: string) {
           type="image/svg+xml"
         />
         <img
-          className="inline-block object-contain"
+          className="notion-inline-icon inline-block object-contain"
           style={ICON_STYLE}
           src={src}
           alt=""
@@ -25,7 +25,7 @@ function imgNode(src: string, srcSetDark?: string) {
   return (
     // biome-ignore lint/performance/noImgElement: tiny notion icon without dimensions
     <img
-      className="inline-block object-contain"
+      className="notion-inline-icon inline-block object-contain"
       style={ICON_STYLE}
       src={src}
       alt=""
@@ -52,10 +52,18 @@ export function Icon({ icon }: { icon: PageIconResponse }) {
       );
     }
     case "external": {
-      const link = icon.external.url.startsWith(NOTION_ICONS_PREFIX)
-        ? `/api/notion/icons/${icon.external.url.slice(NOTION_ICONS_PREFIX.length)}`
-        : icon.external.url;
-      return imgNode(link);
+      const url = icon.external.url;
+      if (url.startsWith(NOTION_ICONS_PREFIX)) {
+        const rest = url.slice(NOTION_ICONS_PREFIX.length);
+        if (!rest.includes("?") && rest.endsWith(".svg")) {
+          return imgNode(
+            `/api/notion/icons/${rest}?mode=light`,
+            `/api/notion/icons/${rest}?mode=dark`,
+          );
+        }
+        return imgNode(`/api/notion/icons/${rest}`);
+      }
+      return imgNode(url);
     }
     case "file":
       return imgNode(icon.file.url);

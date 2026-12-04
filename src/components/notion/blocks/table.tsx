@@ -39,8 +39,8 @@ export function TableRow({
       {block.table_row.cells.map((cell, idx) => {
         const isHeader = isHeaderRow || (isRowHeaderColumn && idx === 0);
         const className = isHeader
-          ? "border-b border-ink px-3.5 py-2.5 text-left font-sans text-[0.75rem] font-semibold text-ink"
-          : "border-b border-separator px-3.5 py-2.5 align-top text-[0.875rem] text-ink-secondary";
+          ? "text-left font-sans text-[0.75rem]"
+          : "text-[0.875rem] text-ink-secondary";
         return isHeader ? (
           <th
             // biome-ignore lint/suspicious/noArrayIndexKey: stable ordered cells

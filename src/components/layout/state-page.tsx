@@ -18,7 +18,11 @@ export function StatePage({
 }) {
   return (
     <div className="state-page">
-      {code && <p className="state-page__code">{code}</p>}
+      {code && (
+        <p className="state-page__code" aria-hidden="true">
+          {code}
+        </p>
+      )}
       <h1 className="state-page__title">{title}</h1>
       <p className="state-page__description">{description}</p>
       {children && <div className="site-actions">{children}</div>}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { copyText } from "@/lib/clipboard";
 import { clsxm } from "@/lib/utils";
 
 /**
@@ -28,11 +29,7 @@ export function CopyLinkButton({
 
   const onClick = async () => {
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(link);
-      } else {
-        fallbackCopy(link);
-      }
+      await copyText(link);
       setCopied(true);
       setMessage("链接已复制到剪贴板");
       if (timer.current) clearTimeout(timer.current);
@@ -64,18 +61,4 @@ export function CopyLinkButton({
       </span>
     </span>
   );
-}
-
-/** 非安全上下文（如局域网预览）没有 Clipboard API 时的退路。 */
-function fallbackCopy(text: string) {
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "");
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  document.body.appendChild(textarea);
-  textarea.select();
-  const ok = document.execCommand("copy");
-  textarea.remove();
-  if (!ok) throw new Error("copy failed");
 }

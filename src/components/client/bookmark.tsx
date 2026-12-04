@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { safeHref } from "@/lib/url";
 
 interface BookmarkMeta {
   title?: string;
@@ -45,25 +46,33 @@ export function BookmarkCard({
   }, [url, endpoint]);
 
   const host = getHost(url);
+  const href = safeHref(url);
   const title = meta?.title ?? host;
   const description = meta?.description ?? meta?.open_graph?.description;
+  const content = (
+    <div className="min-w-0">
+      <p className="embedded-link__title">{title}</p>
+      {description && (
+        <p className="mt-0.5 line-clamp-1 text-[0.75rem] text-ink-secondary leading-4">
+          {description}
+        </p>
+      )}
+      <p className="embedded-link__meta">{url}</p>
+    </div>
+  );
+
+  if (!href) {
+    return <div className="embedded-link">{content}</div>;
+  }
 
   return (
     <a
-      href={url}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       className="embedded-link"
     >
-      <div className="min-w-0">
-        <p className="embedded-link__title">{title}</p>
-        {description && (
-          <p className="mt-0.5 line-clamp-1 text-[0.75rem] text-ink-secondary leading-4">
-            {description}
-          </p>
-        )}
-        <p className="embedded-link__meta">{url}</p>
-      </div>
+      {content}
       <span className="sr-only">（在新标签页打开）</span>
     </a>
   );

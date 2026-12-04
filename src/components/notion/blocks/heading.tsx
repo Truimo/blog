@@ -10,22 +10,14 @@ export interface HeadingContent {
   is_toggleable: boolean;
 }
 
-/**
- * Notion 的 heading_1…4 直接当标签会跳级：文章标题是页面唯一的 `h1`，
- * 若正文首个标题是 heading_2，标签就成了 `h3`，读屏大纲里断了一层。
- *
- * 因此分级在 `notion-renderer.tsx` 里按整篇文档算好（最小的那一级落到 `h2`，
- * 之后最多只允许往下走一级），这里只负责把算好的层级渲染出来。
- * 字号跟层级走：一篇最深只到 heading_2 的文章，它的顶层标题就该是 24px。
- */
-const SIZE_CLASS = {
-  2: "mt-12 mb-3 scroll-mt-24 font-bold text-ink text-title-2 leading-8 text-balance",
-  3: "mt-8 mb-2 scroll-mt-24 font-semibold text-ink text-title-3 leading-7 text-balance",
-  4: "mt-6 mb-1.5 scroll-mt-24 font-semibold text-ink text-body leading-snug text-balance",
-  5: "mt-5 mb-1 scroll-mt-24 font-semibold text-ink text-callout leading-snug text-balance",
-} as const;
+export type HeadingLevel = 2 | 3 | 4 | 5;
 
-export type HeadingLevel = keyof typeof SIZE_CLASS;
+const TOGGLE_MARGIN: Record<HeadingLevel, string> = {
+  2: "mt-12 mb-3",
+  3: "mt-8 mb-2",
+  4: "mt-6 mb-1.5",
+  5: "mt-5 mb-1",
+};
 
 /**
  * 标题文本转成稳定锚点：中文保留（`#中文标题` 可用），空白变连字符。
@@ -95,8 +87,7 @@ export function Heading({
       <>
         <Tag
           className={clsxm(
-            "group/heading",
-            SIZE_CLASS[level],
+            "group/heading scroll-mt-24 text-balance",
             colorClass(content.color),
           )}
           id={anchorId}
@@ -115,11 +106,25 @@ export function Heading({
    * 折叠态不显示可见 `#`，避免锚链与折叠动作抢点击；标题上的 `id` 仍可被目录命中。
    */
   return (
-    <details className="group my-1">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 before:content-['▸'] group-open:before:content-['▾']">
+    <details
+      className={clsxm(
+        "group/heading-toggle article-heading-toggle",
+        TOGGLE_MARGIN[level],
+      )}
+    >
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2">
+        <span
+          aria-hidden="true"
+          className="inline-block shrink-0 text-ink-secondary text-xs transition-transform group-open/heading-toggle:rotate-90 motion-reduce:transition-none"
+        >
+          ▶
+        </span>
         {/* biome-ignore lint/a11y/useSemanticElements: summary only permits phrasing content */}
         <span
-          className={clsxm(SIZE_CLASS[level], colorClass(content.color))}
+          className={clsxm(
+            "scroll-mt-24 text-balance",
+            colorClass(content.color),
+          )}
           id={anchorId}
           role="heading"
           aria-level={level}

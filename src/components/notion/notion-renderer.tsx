@@ -170,7 +170,7 @@ function renderBlockNode(block: Block, headings: Headings): ReactNode {
       // 列表已在 renderBlocks 中合并渲染；这里只防御直接调用。
       return null;
     case "to_do":
-      return <ToDo block={block} />;
+      return <ToDo block={block}>{children}</ToDo>;
     case "toggle":
       return <Toggle block={block}>{children}</Toggle>;
     case "quote":

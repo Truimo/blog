@@ -41,14 +41,14 @@ pnpm dev
 
 ## Architecture
 
-| Path                         | Responsibility                                                   |
-| ---------------------------- | ---------------------------------------------------------------- |
-| `src/app/`                   | App Router routes, static shell and route handlers               |
-| `src/components/home/`       | Home post index, cursor pagination and loading shell             |
-| `src/components/article/`    | Article header, outline, reading time and footer                 |
-| `src/components/notion/`     | Notion block renderers; TOC and anchors come from one outline    |
-| `src/lib/notion.ts`          | Notion queries + Upstash cache, behind `server-only`             |
-| `src/lib/notion-file.ts`     | Signed-URL proxy for image, video, audio, PDF and file blocks    |
+| Path                      | Responsibility                                                |
+| ------------------------- | ------------------------------------------------------------- |
+| `src/app/`                | App Router routes, static shell and route handlers            |
+| `src/components/home/`    | Home post index, cursor pagination and loading shell          |
+| `src/components/article/` | Article header, outline, reading time and footer              |
+| `src/components/notion/`  | Notion block renderers; TOC and anchors come from one outline |
+| `src/lib/notion.ts`       | Notion queries + Upstash cache, behind `server-only`          |
+| `src/lib/notion-file.ts`  | Signed-URL proxy for image, video, audio, PDF and file blocks |
 
 The reading column stays aligned with the site grid on every screen. The
 article outline uses a sticky right margin on wide screens and a collapsible

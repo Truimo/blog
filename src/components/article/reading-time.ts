@@ -2,8 +2,6 @@ import type { Block } from "@/types";
 
 const CJK =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu;
-const CJK_SINGLE =
-  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 
 function stringsInBlock(block: Block): { prose: string[]; code: string[] } {
   const prose: string[] = [];
@@ -110,7 +108,7 @@ export function readingMinutes(blocks: Block[]): number {
   const latinWords = prose
     .replace(CJK, " ")
     .split(/\s+/)
-    .filter((word) => word.length > 0 && !CJK_SINGLE.test(word)).length;
+    .filter((word) => word.length > 0 && /[A-Za-z0-9]/.test(word)).length;
 
   const minutes = Math.ceil(
     cjkChars / 400 + latinWords / 220 + codeChars / 800,

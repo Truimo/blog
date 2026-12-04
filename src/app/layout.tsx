@@ -44,7 +44,7 @@ export const viewport: Viewport = {
   // 让浏览器自带的滚动条与表单控件跟随系统深浅；静态导出，不会把路由变动态
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2efe7" },
+    { media: "(prefers-color-scheme: light)", color: "#f3f0e7" },
     { media: "(prefers-color-scheme: dark)", color: "#141412" },
   ],
 };

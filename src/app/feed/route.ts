@@ -12,37 +12,43 @@ function escapeXml(str: string): string {
     .replace(/'/g, "&apos;");
 }
 
+function toRfc822(dateStr: string): string {
+  if (!dateStr) return "";
+  const date = new Date(dateStr);
+  return Number.isNaN(date.getTime()) ? "" : date.toUTCString();
+}
+
 function renderItem(post: PostMeta): string {
-  const link = `${blogLink}/post/${post.slug}`;
-  const pubDate = post.date ? new Date(post.date).toUTCString() : "";
+  const link = `${blogLink}/post/${encodeURIComponent(post.slug)}`;
+  const safeLink = escapeXml(link);
+  const pubDate = toRfc822(post.date);
   const description = post.excerpt
     ? escapeXml(post.excerpt)
     : `本篇文章有关：${escapeXml(post.title)}，来自${escapeXml(blogDescription)}。`;
   return `  <item>
     <title>${escapeXml(post.title)}</title>
-    <link>${link}</link>
-    <guid isPermaLink="true">${link}</guid>
+    <link>${safeLink}</link>
+    <guid isPermaLink="true">${safeLink}</guid>
     ${pubDate ? `<pubDate>${pubDate}</pubDate>` : ""}
     <description>${description}</description>
-    <category>${escapeXml(post.category.name)}</category>
+    ${post.category.name ? `<category>${escapeXml(post.category.name)}</category>` : ""}
   </item>`;
 }
 
 function renderRss(posts: PostMeta[]): string {
+  const validPosts = posts.filter((post) => post.slug.length > 0);
   // 用最新文章日期做 lastBuildDate，避免 build 期的非确定性 Date.now()
-  const lastBuildDate = posts[0]?.date
-    ? new Date(posts[0].date).toUTCString()
-    : "";
+  const lastBuildDate = validPosts[0]?.date ? toRfc822(validPosts[0].date) : "";
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
   <title>${escapeXml(blogTitle)}</title>
-  <link>${blogLink}</link>
+  <link>${escapeXml(blogLink)}</link>
   <description>${escapeXml(blogDescription)}</description>
   <language>zh-CN</language>
-  <atom:link href="${blogLink}/feed" rel="self" type="application/rss+xml" />
+  <atom:link href="${escapeXml(`${blogLink}/feed`)}" rel="self" type="application/rss+xml" />
   ${lastBuildDate ? `<lastBuildDate>${lastBuildDate}</lastBuildDate>` : ""}
-${posts.map(renderItem).join("\n")}
+${validPosts.map(renderItem).join("\n")}
 </channel>
 </rss>`;
 }

@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import type { TocItem } from "@/components/notion/outline";
 import { TocList } from "./article-toc-list";
-import { nestToc } from "./article-toc-utils";
+import { MIN_TOC_ITEMS, nestToc } from "./article-toc-utils";
 
 export function ArticleToc({ items }: { items: TocItem[] }) {
   const [activeId, setActiveId] = useState<string | undefined>(items[0]?.id);
 
   useEffect(() => {
+    if (items.length < MIN_TOC_ITEMS) return;
     const headings = items
       .map((item) => document.getElementById(item.id))
       .filter((heading): heading is HTMLElement => heading !== null);
@@ -34,7 +35,7 @@ export function ArticleToc({ items }: { items: TocItem[] }) {
         const passed = headings
           .filter((heading) => heading.getBoundingClientRect().top < 120)
           .at(-1);
-        if (passed) setActiveId(passed.id);
+        setActiveId(passed ? passed.id : headings[0].id);
       },
       { rootMargin: "-18% 0px -68% 0px", threshold: 0 },
     );
@@ -43,14 +44,19 @@ export function ArticleToc({ items }: { items: TocItem[] }) {
     return () => observer.disconnect();
   }, [items]);
 
-  if (items.length < 3) return null;
+  if (items.length < MIN_TOC_ITEMS) return null;
 
   return (
     <nav aria-labelledby="article-toc-label" className="article-toc">
       <p className="article-toc__label" id="article-toc-label">
         本文目录
       </p>
-      <TocList activeId={activeId} nodes={nestToc(items)} variant="rail" />
+      <TocList
+        activeId={activeId}
+        nodes={nestToc(items)}
+        onSelect={setActiveId}
+        variant="rail"
+      />
     </nav>
   );
 }

@@ -66,7 +66,7 @@ export function LinkToPage({
       <a
         href={`https://www.notion.so/${id.replaceAll("-", "")}`}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         className="text-link underline underline-offset-2 transition-colors hover:text-link-hover"
       >
         页面链接

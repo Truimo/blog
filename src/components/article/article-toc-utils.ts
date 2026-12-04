@@ -1,5 +1,7 @@
 import type { TocItem } from "@/components/notion/outline";
 
+export const MIN_TOC_ITEMS = 3;
+
 export type TocNode = TocItem & { children: TocNode[] };
 
 /** 把扁平大纲收成两级，避免目录在窄栏里画出一棵过深的树。 */

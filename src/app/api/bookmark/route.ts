@@ -11,6 +11,7 @@ function isSafeUrl(raw: string): boolean {
     return false;
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") return false;
+  if (url.username || url.password) return false;
 
   const host = url.hostname.toLowerCase();
   if (
@@ -27,6 +28,7 @@ function isSafeUrl(raw: string): boolean {
     const a = Number(m[1]);
     const b = Number(m[2]);
     if (a === 0 || a === 10 || a === 127) return false;
+    if (a === 100 && b >= 64 && b <= 127) return false;
     if (a === 172 && b >= 16 && b <= 31) return false;
     if (a === 192 && b === 168) return false;
     if (a === 169 && b === 254) return false;
@@ -35,17 +37,36 @@ function isSafeUrl(raw: string): boolean {
 }
 
 export async function POST(request: Request) {
-  const body = (await request.json()) as { url?: string };
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
 
-  if (typeof body.url !== "string" || !isSafeUrl(body.url)) {
+  const rawUrl =
+    body !== null && typeof body === "object" && "url" in body
+      ? (body as { url?: unknown }).url
+      : undefined;
+
+  if (typeof rawUrl !== "string" || !isSafeUrl(rawUrl)) {
     return Response.json({ error: "No URL provided" }, { status: 400 });
   }
 
   try {
-    const result = await unfurl(body.url, {
+    const result = await unfurl(rawUrl, {
       headers: { "User-Agent": userAgent },
+      timeout: 3000,
+      follow: 3,
+      size: 1024 * 1024,
     });
-    return Response.json(result);
+    return Response.json({
+      title: result.title,
+      description: result.description,
+      open_graph: result.open_graph?.description
+        ? { description: result.open_graph.description }
+        : undefined,
+    });
   } catch {
     return Response.json({ error: "Illegal request" }, { status: 400 });
   }

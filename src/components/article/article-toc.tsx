@@ -1,7 +1,7 @@
 import type { TocItem } from "@/components/notion/outline";
 import { clsxm } from "@/lib/utils";
 import { TocList } from "./article-toc-list";
-import { nestToc } from "./article-toc-utils";
+import { MIN_TOC_ITEMS, nestToc } from "./article-toc-utils";
 
 export { ArticleToc } from "./article-toc-rail";
 
@@ -11,7 +11,7 @@ export { ArticleToc } from "./article-toc-rail";
  */
 export function ArticleTocMobile({ items }: { items: TocItem[] }) {
   /* 两节以内的短文不需要目录，直接把正文还给读者。 */
-  if (items.length < 3) return null;
+  if (items.length < MIN_TOC_ITEMS) return null;
   return (
     <details className="article-toc-mobile group/toc print:hidden">
       <summary>

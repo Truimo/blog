@@ -38,9 +38,11 @@ export async function GET(
     "Content-Type": "image/svg+xml",
     "Cache-Control": "public, max-age=604800, immutable",
     "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy":
+      "default-src 'none'; style-src 'unsafe-inline'; sandbox",
   };
   const contentType = res.headers.get("Content-Type");
-  if (contentType !== null) {
+  if (contentType?.toLowerCase().startsWith("image/")) {
     headers["Content-Type"] = contentType;
   }
 

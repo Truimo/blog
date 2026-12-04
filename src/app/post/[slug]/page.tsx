@@ -6,6 +6,7 @@ import { ArticleHeader } from "@/components/article/article-header";
 import { ArticleFrame } from "@/components/article/article-layout";
 import { ArticleSkeleton } from "@/components/article/article-skeleton";
 import { ArticleToc, ArticleTocMobile } from "@/components/article/article-toc";
+import { MIN_TOC_ITEMS } from "@/components/article/article-toc-utils";
 import { ReadingProgress } from "@/components/article/reading-progress";
 import { readingMinutes } from "@/components/article/reading-time";
 import { NotionRenderer } from "@/components/notion/notion-renderer";
@@ -88,7 +89,7 @@ async function PostContent({
     "@type": "Article",
     headline: post.title,
     description,
-    datePublished: post.date,
+    datePublished: post.date || undefined,
     author: { "@type": "Person", name: blogAuthor, url: blogLink },
     mainEntityOfPage: canonical,
     image: post.cover || undefined,
@@ -103,11 +104,17 @@ async function PostContent({
         dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
       <ReadingProgress />
-      <ArticleFrame toc={<ArticleToc items={outline.toc} />}>
+      <ArticleFrame
+        toc={
+          outline.toc.length >= MIN_TOC_ITEMS ? (
+            <ArticleToc items={outline.toc} />
+          ) : undefined
+        }
+      >
         <article className="min-w-0" aria-labelledby="post-title">
           <ArticleHeader post={post} minutes={minutes} />
           <ArticleTocMobile items={outline.toc} />
-          <div className="article-body mt-9">
+          <div className="article-body">
             <NotionRenderer blocks={blocks} outline={outline} />
           </div>
           <ArticleFooter title={post.title} link={canonical} />

@@ -63,41 +63,56 @@ const notion = new Client({
     const method = (init?.method ?? "GET").toUpperCase();
 
     if (method === "GET" && redis) {
-      const key = createSHA256Hash(String(url));
+      const rawUrl = String(url);
+      let isSingleBlockRetrieve = false;
       try {
-        const cached = await redis.get<CachedHttpResponse>(key);
-        if (cached !== null) {
-          return new Response(cached.body, {
-            status: cached.status,
-            statusText: cached.statusText,
-            headers: cached.headers,
-          });
+        isSingleBlockRetrieve = /\/v1\/blocks\/[^/?]+$/.test(
+          new URL(rawUrl).pathname,
+        );
+      } catch {
+        isSingleBlockRetrieve = false;
+      }
+
+      if (!isSingleBlockRetrieve) {
+        const key = createSHA256Hash(rawUrl);
+        try {
+          const cached = await redis.get<CachedHttpResponse>(key);
+          if (cached !== null) {
+            return new Response(cached.body, {
+              status: cached.status,
+              statusText: cached.statusText,
+              headers: cached.headers,
+            });
+          }
+        } catch (err) {
+          console.warn(
+            "[notion] Redis read error, falling back to direct fetch:",
+            err,
+          );
         }
 
         const response = await fetch(url, init);
         if (response.ok) {
-          const body = await response.clone().text();
-          const headers = Object.fromEntries(response.headers.entries());
-          await redis.set(
-            key,
-            {
-              status: response.status,
-              statusText: response.statusText,
-              headers: {
-                "content-type": headers["content-type"],
+          try {
+            const body = await response.clone().text();
+            const headers = Object.fromEntries(response.headers.entries());
+            await redis.set(
+              key,
+              {
+                status: response.status,
+                statusText: response.statusText,
+                headers: {
+                  "content-type": headers["content-type"],
+                },
+                body,
               },
-              body: body,
-            },
-            { ex: 3600 },
-          );
+              { ex: 3600 },
+            );
+          } catch (err) {
+            console.warn("[notion] Redis write error:", err);
+          }
         }
         return response;
-      } catch (err) {
-        console.warn(
-          "[notion] Redis error, falling back to direct fetch:",
-          err,
-        );
-        return fetch(url, init);
       }
     }
 
@@ -114,7 +129,7 @@ const getRichTextPlainText = (rich_text: RichTextItemResponse[]): string => {
 const getPageMeta = (page: PageObjectResponse): PostMeta => {
   const properties = page.properties;
   const category =
-    properties.Category.type === "select" && properties.Category.select
+    properties.Category?.type === "select" && properties.Category.select
       ? {
           name: properties.Category.select.name,
           color: properties.Category.select.color,
@@ -124,29 +139,29 @@ const getPageMeta = (page: PageObjectResponse): PostMeta => {
   return {
     id: page.id,
     slug:
-      properties.Slug.type === "rich_text"
+      properties.Slug?.type === "rich_text"
         ? getRichTextPlainText(properties.Slug.rich_text)
         : "",
     title:
-      properties.Title.type === "title"
+      properties.Title?.type === "title"
         ? getRichTextPlainText(properties.Title.title)
         : "",
     date:
-      properties.Date.type === "date" &&
+      properties.Date?.type === "date" &&
       typeof properties.Date.date?.start === "string"
         ? properties.Date.date.start
         : "",
     excerpt:
-      properties.Excerpt.type === "rich_text"
+      properties.Excerpt?.type === "rich_text"
         ? getRichTextPlainText(properties.Excerpt.rich_text)
         : "",
     cover:
-      properties.Cover.type === "rich_text"
+      properties.Cover?.type === "rich_text"
         ? getRichTextPlainText(properties.Cover.rich_text)
         : "",
     tags:
-      page.properties.Tags.type === "multi_select"
-        ? page.properties.Tags.multi_select.map((tag) => ({
+      properties.Tags?.type === "multi_select"
+        ? properties.Tags.multi_select.map((tag) => ({
             name: tag.name,
             color: tag.color,
           }))
@@ -200,6 +215,12 @@ export const getPosts = async (
   }
 };
 
+function isNotionErrorCode(error: unknown, ...codes: APIErrorCode[]): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  const code = (error as { code?: unknown }).code;
+  return typeof code === "string" && (codes as string[]).includes(code);
+}
+
 /**
  * Notion 对畸形游标回 `validation_error`（HTTP 400）。
  *
@@ -208,8 +229,7 @@ export const getPosts = async (
  * 本模块引到的类与 SDK 内部抛错用的类不是同一个实例，两个守卫都会静默返回假。
  */
 function isInvalidCursorError(error: unknown): boolean {
-  if (typeof error !== "object" || error === null) return false;
-  return (error as { code?: unknown }).code === APIErrorCode.ValidationError;
+  return isNotionErrorCode(error, APIErrorCode.ValidationError);
 }
 
 export const getPost = async (slug: string): Promise<PostMeta | null> => {
@@ -251,7 +271,7 @@ export const getPostSlugs = async (): Promise<string[]> => {
       cursor: cursor ?? undefined,
     });
     for (const post of response.posts) {
-      slugs.push(post.slug);
+      if (post.slug) slugs.push(post.slug);
     }
     hasMore = response.hasMore;
     cursor = response.nextCursor;
@@ -285,10 +305,24 @@ export const getPage = async (id: string): Promise<Block[]> => {
 
 export const getBlockObject = async (
   blockId: string,
-): Promise<GetBlockResponse> => {
+): Promise<GetBlockResponse | null> => {
   "use cache";
   // Notion 的文件 URL 会过期；文件代理必须在签名失效前重新取块。
   cacheLife("minutes");
 
-  return notion.blocks.retrieve({ block_id: blockId });
+  try {
+    return await notion.blocks.retrieve({ block_id: blockId });
+  } catch (error) {
+    // 跨过 `'use cache'` 边界后错误码会丢失，404/400 需在缓存边界内降级为 null。
+    if (
+      isNotionErrorCode(
+        error,
+        APIErrorCode.ObjectNotFound,
+        APIErrorCode.ValidationError,
+      )
+    ) {
+      return null;
+    }
+    throw error;
+  }
 };

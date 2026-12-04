@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { PostIndex, PostIndexSkeleton } from "@/components/home/post-index";
-import { blogLink, blogTitle } from "@/lib/site-info";
+import { blogLink, blogName, blogTagline, blogTitle } from "@/lib/site-info";
 
 export const metadata = {
   title: { absolute: blogTitle },
@@ -16,9 +15,9 @@ export default function HomePage(props: PageProps<"/">) {
           <p className="home-intro__seal" aria-hidden="true">
             沫
           </p>
-          <h1 className="home-intro__title">浅小沫</h1>
+          <h1 className="home-intro__title">{blogName}</h1>
         </div>
-        <p className="home-intro__description">技术、阅读与生活。</p>
+        <p className="home-intro__description">{blogTagline}。</p>
       </header>
 
       <div className="home-main">
@@ -26,9 +25,9 @@ export default function HomePage(props: PageProps<"/">) {
           <h2 className="home-main__title" id="archive-heading">
             文章
           </h2>
-          <Link className="home-main__all" href="/feed">
+          <a className="home-main__all" href="/feed" type="application/rss+xml">
             RSS
-          </Link>
+          </a>
         </div>
         <section aria-labelledby="archive-heading" className="archive">
           <Suspense fallback={<PostIndexSkeleton />}>

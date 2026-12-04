@@ -1,7 +1,7 @@
 export function Signature() {
   return (
-    // biome-ignore lint/a11y/noSvgWithoutTitle: decorative signature animation
     <svg
+      aria-hidden="true"
       width="165"
       height="48"
       viewBox="-1 -1 165 48"

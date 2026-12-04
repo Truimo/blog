@@ -7,7 +7,7 @@ export function EquationBlock({
 }: {
   block: EquationBlockObjectResponse;
 }) {
-  let html: string;
+  let html: string | null = null;
   try {
     html = katex.renderToString(block.equation.expression, {
       throwOnError: false,
@@ -15,7 +15,7 @@ export function EquationBlock({
       strict: "ignore",
     });
   } catch {
-    html = block.equation.expression;
+    html = null;
   }
   return (
     <BlockWrapper className="my-5 py-3 text-center">
@@ -25,11 +25,17 @@ export function EquationBlock({
         // biome-ignore lint/a11y/noNoninteractiveTabindex: 可滚动公式需要键盘访问
         tabIndex={0}
       >
-        <div
-          className="min-w-max px-2"
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: katex-generated markup
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+        {html === null ? (
+          <pre className="min-w-max px-2 text-left font-mono text-caption text-ink-secondary">
+            {block.equation.expression}
+          </pre>
+        ) : (
+          <div
+            className="min-w-max px-2"
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: katex-generated markup
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        )}
       </section>
     </BlockWrapper>
   );

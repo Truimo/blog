@@ -25,12 +25,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         cursor: cursor ?? undefined,
       });
       for (const post of response.posts) {
+        if (!post.slug) continue;
         const time =
           post.date && !Number.isNaN(new Date(post.date).getTime())
             ? new Date(post.date).toISOString()
             : undefined;
         entries.push({
-          url: `${blogLink}/post/${post.slug}`,
+          url: `${blogLink}/post/${encodeURIComponent(post.slug)}`,
           lastModified: time,
           changeFrequency: "weekly",
         });

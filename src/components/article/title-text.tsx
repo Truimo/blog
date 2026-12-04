@@ -16,7 +16,8 @@ export function TitleText({ text }: { text: string }) {
       {parts.map((part) => {
         const key = `${offset}-${part}`;
         offset += part.length;
-        return part === "" ? null : /^[A-Za-z0-9]/.test(part) ? (
+        return part === "" ? null : /^[A-Za-z0-9]/.test(part) &&
+          part.length <= 20 ? (
           <span className="whitespace-nowrap" key={key}>
             {part}
           </span>

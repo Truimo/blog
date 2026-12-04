@@ -11,45 +11,53 @@ const styles = `
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
-      "Noto Sans SC", "Segoe UI", sans-serif;
-    background-color: #f2efe7;
-    color: #1f1e1a;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+      "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
+      sans-serif;
+    background-color: #f3f0e7;
+    color: #1e1d19;
   }
   .card {
     margin: 1.25rem;
-    padding: 2rem;
+    padding: 2rem 0;
     max-width: 28rem;
-    border-top: 1px solid #1f1e1a;
-    border-bottom: 1px solid #d7d2c5;
+    border-top: 2px solid #1e1d19;
+    border-bottom: 1px solid #d6d1c4;
   }
   .code {
     margin: 0;
     font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
     font-size: 0.75rem;
     letter-spacing: 0;
-    color: #235c64;
+    color: #1f5c64;
   }
   .title {
-    margin: 0.75rem 0 0;
+    margin: 0.6rem 0 0;
     font-size: 2rem;
-    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
-      "Noto Sans SC", "Segoe UI", sans-serif;
-    font-weight: 700;
-    letter-spacing: -0.035em;
+    font-family: "Songti SC", "STSong", "SimSun", "Noto Serif SC",
+      "Source Han Serif SC", Georgia, serif;
+    font-weight: 600;
+    letter-spacing: 0;
     line-height: 1.2;
-    color: #1f1e1a;
+    color: #1e1d19;
     text-wrap: balance;
   }
   .message {
     margin: 0.75rem 0 0;
     font-size: 0.9375rem;
     line-height: 1.75;
-    color: #5c594f;
+    color: #57544a;
     word-break: break-word;
     text-wrap: pretty;
   }
-  .actions { margin-top: 2rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .digest {
+    margin: 0.75rem 0 0;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #6b675c;
+  }
+  .actions { margin-top: 1.75rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
   .button {
     display: inline-flex;
     align-items: center;
@@ -57,22 +65,24 @@ const styles = `
     min-height: 2.75rem;
     padding: 0 1rem;
     font-size: 0.9375rem;
+    font-weight: 600;
     font-family: inherit;
     color: #fbf9f3;
-    background: #235c64;
-    border: 1px solid #235c64;
+    background: #9c3f2e;
+    border: 1px solid #9c3f2e;
+    border-radius: 0.1875rem;
     cursor: pointer;
     text-decoration: none;
   }
-  .button:hover { background: #16434a; border-color: #16434a; }
+  .button:hover { background: #7f3022; border-color: #7f3022; }
   .button.secondary {
-    color: #1f1e1a;
+    color: #1e1d19;
     background: transparent;
-    border-color: #b7b0a1;
+    border-color: #b3ac9e;
   }
-  .button.secondary:hover { border-color: #235c64; color: #235c64; }
+  .button.secondary:hover { border-color: #1e1d19; background: #e9e5da; }
   a:focus-visible, button:focus-visible {
-    outline: 2px solid #235c64;
+    outline: 2px solid #9c3f2e;
     outline-offset: 3px;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -81,23 +91,24 @@ const styles = `
   }
   @media screen and (prefers-color-scheme: dark) {
     body { background-color: #141412; color: #efebe2; }
-    .card { border-color: #efebe2; border-bottom-color: #34332d; }
+    .card { border-top-color: #efebe2; border-bottom-color: #34332d; }
     .code { color: #8ec8ce; }
     .title { color: #efebe2; }
     .message { color: #b2aea2; }
+    .digest { color: #9a968a; }
     .button {
       color: #141412;
-      background: #8ec8ce;
-      border-color: #8ec8ce;
+      background: #e2937f;
+      border-color: #e2937f;
     }
-    .button:hover { background: #b3dde1; border-color: #b3dde1; }
+    .button:hover { background: #f0b7a8; border-color: #f0b7a8; }
     .button.secondary {
       color: #efebe2;
       background: transparent;
       border-color: #535048;
     }
-    .button.secondary:hover { border-color: #8ec8ce; color: #8ec8ce; }
-    a:focus-visible, button:focus-visible { outline-color: #8ec8ce; }
+    .button.secondary:hover { border-color: #efebe2; background: #252520; }
+    a:focus-visible, button:focus-visible { outline-color: #e2937f; }
   }
 `;
 
@@ -127,6 +138,7 @@ export default function GlobalError({
           <p className="message">
             渲染这个页面时出了问题，再试一次通常就好了。
           </p>
+          {error.digest && <p className="digest">错误编号 {error.digest}</p>}
           <div className="actions">
             <button type="button" className="button" onClick={retry}>
               重试

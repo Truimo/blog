@@ -30,7 +30,7 @@ export function ArticleSkeleton() {
           </div>
         </header>
 
-        <div className="article-body mt-10 min-h-[52vh]" aria-hidden="true">
+        <div className="article-body min-h-[52vh]" aria-hidden="true">
           <div className="space-y-3.5">
             {lineWidths.map((width) => (
               <div key={width} className={`skeleton-bar h-4 ${width}`} />

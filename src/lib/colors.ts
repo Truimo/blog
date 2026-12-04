@@ -20,7 +20,7 @@ export function textAnnotationClasses(
   if (annotations.italic) classes.push("italic");
   if (annotations.strikethrough) classes.push("line-through");
   if (annotations.underline) classes.push("underline");
-  if (annotations.code) classes.push("font-mono", "notion-code");
+  if (annotations.code) classes.push("font-mono");
   return clsxm(classes);
 }
 

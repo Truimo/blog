@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { copyText } from "@/lib/clipboard";
 import { clsxm } from "@/lib/utils";
 
 type Highlighter = Awaited<ReturnType<typeof createHighlighter>>;
@@ -21,13 +22,33 @@ async function createHighlighter() {
 }
 
 function getHighlighter() {
-  highlighterPromise ??= createHighlighter();
+  highlighterPromise ??= createHighlighter().catch((err) => {
+    highlighterPromise = null;
+    throw err;
+  });
   return highlighterPromise;
 }
 
+const NOTION_LANGUAGE_MAP: Record<string, string> = {
+  "plain text": "text",
+  "visual basic": "vb",
+  assembly: "asm",
+  webassembly: "wasm",
+  markup: "html",
+  "java/c/c++/c#": "c",
+};
+
+function normalizeLanguage(lang?: string): string | undefined {
+  if (!lang) return undefined;
+  const lower = lang.trim().toLowerCase();
+  if (!lower) return undefined;
+  return NOTION_LANGUAGE_MAP[lower] ?? lower;
+}
+
 function languageLabel(lang?: string) {
-  if (!lang) return "TEXT";
-  return lang.toUpperCase();
+  const normalized = normalizeLanguage(lang);
+  if (!normalized || normalized === "text") return "TEXT";
+  return normalized.toUpperCase();
 }
 
 /**
@@ -57,9 +78,11 @@ export function CodeHighlighter({
         if (cancelled) return;
 
         const highlighter = await getHighlighter();
-
+        const normalized = normalizeLanguage(lang);
         const resolvedLanguage =
-          lang && lang in bundledLanguages ? lang : ("text" as const);
+          normalized && normalized in bundledLanguages
+            ? normalized
+            : ("text" as const);
         if (!highlighter.getLoadedLanguages().includes(resolvedLanguage)) {
           const loader =
             bundledLanguages[resolvedLanguage as keyof typeof bundledLanguages];
@@ -106,11 +129,7 @@ export function CodeHighlighter({
 
   const copy = async () => {
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-      } else {
-        fallbackCopy(text);
-      }
+      await copyText(text);
       setCopied(true);
       setMessage("代码已复制到剪贴板");
       if (timer.current) clearTimeout(timer.current);
@@ -165,17 +184,4 @@ export function CodeHighlighter({
       </span>
     </figure>
   );
-}
-
-function fallbackCopy(text: string) {
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "");
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  document.body.appendChild(textarea);
-  textarea.select();
-  const ok = document.execCommand("copy");
-  textarea.remove();
-  if (!ok) throw new Error("copy failed");
 }
