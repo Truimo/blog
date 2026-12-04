@@ -53,14 +53,14 @@ export function BookmarkCard({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex rounded-xl border border-separator bg-surface no-underline transition-colors hover:border-link"
+      className="flex min-h-11 rounded-xl border border-separator bg-surface no-underline transition-colors hover:border-link"
     >
       <div className="flex-[4] overflow-hidden px-4 pt-3.5 pb-4 text-left">
         <p className="mb-1 min-h-6 overflow-hidden text-ellipsis whitespace-nowrap font-medium text-[14px] text-ink leading-5">
           {title}
         </p>
         {description && (
-          <p className="h-8 overflow-hidden text-[12px] text-ink-secondary leading-4">
+          <p className="line-clamp-2 text-[12px] text-ink-secondary leading-4">
             {description}
           </p>
         )}
@@ -69,6 +69,7 @@ export function BookmarkCard({
           <ExternalLinkIcon />
         </p>
       </div>
+      <span className="sr-only">（在新标签页打开）</span>
     </a>
   );
 }

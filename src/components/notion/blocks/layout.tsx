@@ -13,9 +13,7 @@ export function BlockWrapper({
   color?: string;
 }) {
   return (
-    <div
-      className={clsxm("py-1.5 leading-[1.75]", className, colorClass(color))}
-    >
+    <div className={clsxm("py-2 leading-[1.75]", className, colorClass(color))}>
       {children}
     </div>
   );
@@ -33,7 +31,7 @@ export function InlineBlock({
   return (
     <p
       className={clsxm(
-        "break-words py-1.5 leading-[1.75]",
+        "break-words py-2 leading-[1.75]",
         className,
         colorClass(color),
       )}

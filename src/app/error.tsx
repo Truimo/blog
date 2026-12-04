@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { StatePage, stateButtonClass } from "@/components/layout/state-page";
+import {
+  StatePage,
+  stateButtonClass,
+  statePrimaryButtonClass,
+} from "@/components/layout/state-page";
 
 export default function ErrorPage({
   error,
@@ -21,11 +25,7 @@ export default function ErrorPage({
       title="页面出错了"
       description="渲染这个页面时出了问题，再试一次通常就好了。"
     >
-      <button
-        type="button"
-        onClick={retry}
-        className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-accent bg-accent px-5 text-callout text-white transition-colors hover:border-accent-hover hover:bg-accent-hover dark:text-canvas"
-      >
+      <button type="button" onClick={retry} className={statePrimaryButtonClass}>
         重试
       </button>
       <Link className={stateButtonClass} href="/">

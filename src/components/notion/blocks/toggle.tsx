@@ -11,8 +11,8 @@ export function Toggle({
   children?: ReactNode;
 }) {
   return (
-    <details className="group/toggle my-1">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg py-1 leading-[1.75] transition-colors marker:content-none hover:text-link-hover md:min-h-9">
+    <details className="group/toggle my-1.5">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2.5 py-1 leading-[1.8] transition-colors marker:content-none hover:text-link-hover">
         <span
           aria-hidden="true"
           className="inline-block shrink-0 text-ink-secondary text-xs transition-transform group-open/toggle:rotate-90 motion-reduce:transition-none"
@@ -23,7 +23,7 @@ export function Toggle({
           <RichText rich_text={block.toggle.rich_text} />
         </span>
       </summary>
-      <div className="pl-6">
+      <div className="border-separator/80 border-l pl-5">
         <BlockWrapper>{children}</BlockWrapper>
       </div>
     </details>

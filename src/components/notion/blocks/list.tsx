@@ -8,118 +8,79 @@ import { colorClass } from "@/lib/colors";
 import { clsxm } from "@/lib/utils";
 
 /**
- * 列表项：标记放在一个定宽列里，折行后文字与首行左对齐（悬挂缩进），
- * 而不是缩到标记的下方。标记本身不进读屏。
+ * 列表项只负责内容与 Notion 文字色。项目符号、编号由原生 list-style
+ * 渲染：读屏能听到真实序号，Safari 也不会因为自绘 marker 丢掉列表语义。
+ *
+ * 子块直接从文本缩进开始：嵌套列表会由自己的 padding 再缩进一级，
+ * 不再额外加一层固定左内边距。
  */
-function ListRow({
-  marker,
-  color,
-  children,
-}: {
-  marker: ReactNode;
-  color?: string;
-  children: ReactNode;
-}) {
+function ListRow({ color, children }: { color?: string; children: ReactNode }) {
   return (
-    <div
-      className={clsxm("flex gap-2.5 py-1 leading-[1.75]", colorClass(color))}
+    <li
+      className={clsxm("break-words py-1.5 leading-[1.8]", colorClass(color))}
     >
-      <span
-        aria-hidden="true"
-        className="min-w-5 shrink-0 select-none text-right text-ink-secondary tabular-nums"
-      >
-        {marker}
-      </span>
-      <div className="min-w-0 flex-1 break-words">{children}</div>
-    </div>
+      {children}
+    </li>
   );
 }
 
 export function BulletList({
-  block,
-  children,
+  items,
 }: {
-  block: BulletedListItemBlockObjectResponse;
-  children?: ReactNode;
+  items: {
+    block: BulletedListItemBlockObjectResponse;
+    children?: ReactNode;
+  }[];
 }) {
   return (
-    <>
-      <ListRow marker="•" color={block.bulleted_list_item.color}>
-        <RichText rich_text={block.bulleted_list_item.rich_text} />
-      </ListRow>
-      {children && <div className="pl-7">{children}</div>}
-    </>
+    <ul className="my-2">
+      {items.map(({ block, children }) => (
+        <ListRow key={block.id} color={block.bulleted_list_item.color}>
+          <RichText rich_text={block.bulleted_list_item.rich_text} />
+          {children && <div className="mt-1">{children}</div>}
+        </ListRow>
+      ))}
+    </ul>
   );
 }
 
-const ROMAN = [
-  [1000, "m"],
-  [900, "cm"],
-  [500, "d"],
-  [400, "cd"],
-  [100, "c"],
-  [90, "xc"],
-  [50, "l"],
-  [40, "xl"],
-  [10, "x"],
-  [9, "ix"],
-  [5, "v"],
-  [4, "iv"],
-  [1, "i"],
-] as const;
-
-function toRoman(n: number): string {
-  let result = "";
-  for (const [value, numeral] of ROMAN) {
-    while (n >= value) {
-      result += numeral;
-      n -= value;
-    }
-  }
-  return result;
-}
-
-/** Formats a 1-based index for a Notion numbered list item. */
-export function formatOrder(
-  index: number,
-  format: "numbers" | "letters" | "roman",
-): string {
-  if (format === "roman") return toRoman(index);
-  if (format === "letters") {
-    // a, b, ... z, aa, ab ...
-    let n = index;
-    let result = "";
-    while (n > 0) {
-      const rem = (n - 1) % 26;
-      result = String.fromCharCode(97 + rem) + result;
-      n = Math.floor((n - 1) / 26);
-    }
-    return result;
-  }
-  return String(index);
-}
+const LIST_STYLE = {
+  numbers: "decimal",
+  letters: "lower-alpha",
+  roman: "lower-roman",
+} as const;
 
 export function NumberList({
-  block,
-  order,
-  children,
+  items,
+  start,
+  format,
 }: {
-  block: NumberedListItemBlockObjectResponse;
-  order: number;
-  children?: ReactNode;
+  items: {
+    block: NumberedListItemBlockObjectResponse;
+    children?: ReactNode;
+  }[];
+  start?: number;
+  format?: "letters" | "numbers" | "roman";
 }) {
-  const item = block.numbered_list_item;
-  const start = item.list_start_index ?? 1;
-  const format = item.list_format ?? "numbers";
+  /* Notion 的 list_start_index 是 0 基；HTML 的 start 与显示编号都是 1 基。 */
+  const resolvedFormat =
+    format ?? items[0]?.block.numbered_list_item.list_format ?? "numbers";
+
   return (
-    <>
-      <ListRow
-        marker={`${formatOrder(order + start, format)}.`}
-        color={item.color}
-      >
-        <RichText rich_text={item.rich_text} />
-      </ListRow>
-      {children && <div className="pl-7">{children}</div>}
-    </>
+    <ol
+      className="my-2"
+      start={start === undefined ? undefined : start + 1}
+      style={{ listStyleType: LIST_STYLE[resolvedFormat] }}
+    >
+      {items.map(({ block, children }) => {
+        const item = block.numbered_list_item;
+        return (
+          <ListRow key={block.id} color={item.color}>
+            <RichText rich_text={item.rich_text} />
+            {children && <div className="mt-1">{children}</div>}
+          </ListRow>
+        );
+      })}
+    </ol>
   );
 }

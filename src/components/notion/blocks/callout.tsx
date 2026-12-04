@@ -18,21 +18,22 @@ export function Callout({
   return (
     <div
       className={clsxm(
-        "my-3 rounded-xl px-4 py-3 leading-[1.75]",
-        hasOwnBackground ? undefined : "border border-separator bg-surface",
+        "my-5 rounded-lg border-l-2 px-4 py-3.5 leading-[1.75]",
+        hasOwnBackground
+          ? "border-l-ink-secondary/50"
+          : "border-l-link/60 bg-surface/70",
         colorClass(block.callout.color),
       )}
     >
-      <p className="break-words">
+      <p className="break-words text-[0.975rem]">
         {block.callout.icon && (
-          <>
+          <span className="mr-2 inline-flex align-[-0.15em]">
             <Icon icon={block.callout.icon} />
-            <span>&nbsp;</span>
-          </>
+          </span>
         )}
         <RichText rich_text={block.callout.rich_text} />
       </p>
-      {children}
+      {children && <div className="mt-2">{children}</div>}
     </div>
   );
 }

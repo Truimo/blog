@@ -16,8 +16,8 @@ const styles = `
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
       "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
       "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
-    background-color: #f5f5f7;
-    color: #1d1d1f;
+    background-color: #f6f3ed;
+    color: #1a1917;
   }
   .card {
     text-align: center;
@@ -26,47 +26,56 @@ const styles = `
   }
   .code {
     margin: 0;
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #636366;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: #746e63;
   }
   .title {
-    margin: 0.5rem 0 0;
-    font-size: 1.5rem;
+    margin: 0.75rem 0 0;
+    font-family: "Iowan Old Style", "Palatino Linotype", "Songti SC",
+      "Noto Serif CJK SC", Georgia, serif;
+    font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
     font-weight: 700;
-    color: #1d1d1f;
+    letter-spacing: -0.025em;
+    line-height: 1.16;
+    color: #1a1917;
+    text-wrap: balance;
   }
   .message {
     margin: 0.75rem 0 0;
     font-size: 0.9375rem;
     line-height: 1.75;
-    color: #636366;
+    color: #5d584f;
     word-break: break-word;
+    text-wrap: pretty;
   }
   .actions { margin-top: 2rem; display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
   .button {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: 2.75rem;
     padding: 0 1.25rem;
     font-size: 0.9375rem;
     font-family: inherit;
     color: #ffffff;
-    background: #0066cc;
-    border: 1px solid #0066cc;
+    background: #9b3d2e;
+    border: 1px solid #9b3d2e;
     border-radius: 999px;
     cursor: pointer;
     text-decoration: none;
   }
-  .button:hover { background: #004d99; border-color: #004d99; }
+  .button:hover { background: #7d3025; border-color: #7d3025; }
   .button.secondary {
-    color: #1d1d1f;
+    color: #1a1917;
     background: transparent;
-    border-color: #d2d2d7;
+    border-color: #c7beb0;
   }
-  .button.secondary:hover { border-color: #0369a1; color: #0369a1; }
+  .button.secondary:hover { border-color: #1e5f74; color: #174c5d; }
   a:focus-visible, button:focus-visible {
-    outline: 2px solid #0369a1;
+    outline: 2px solid #1e5f74;
     outline-offset: 3px;
   }
   /* 与 globals.css 的减动效策略一致：只停过渡，不动内容 */
@@ -74,24 +83,24 @@ const styles = `
     * { transition-duration: 0.01ms !important; }
     html { scroll-behavior: auto !important; }
   }
-  @media (prefers-color-scheme: dark) {
-    body { background-color: #0a0a0a; color: #f5f5f7; }
-    .code { color: #a1a1a6; }
-    .title { color: #f5f5f7; }
-    .message { color: #a1a1a6; }
+  @media screen and (prefers-color-scheme: dark) {
+    body { background-color: #131211; color: #f2ede4; }
+    .code { color: #a9a196; }
+    .title { color: #f2ede4; }
+    .message { color: #bcb4a8; }
     .button {
-      color: #0a0a0a;
-      background: #2997ff;
-      border-color: #2997ff;
+      color: #131211;
+      background: #e6a490;
+      border-color: #e6a490;
     }
-    .button:hover { background: #63a9ff; border-color: #63a9ff; }
+    .button:hover { background: #f0b9a8; border-color: #f0b9a8; }
     .button.secondary {
-      color: #f5f5f7;
+      color: #f2ede4;
       background: transparent;
-      border-color: #38383a;
+      border-color: #514a42;
     }
-    .button.secondary:hover { border-color: #38bdf8; color: #38bdf8; }
-    a:focus-visible, button:focus-visible { outline-color: #38bdf8; }
+    .button.secondary:hover { border-color: #7fc8d8; color: #a9e0eb; }
+    a:focus-visible, button:focus-visible { outline-color: #7fc8d8; }
   }
 `;
 

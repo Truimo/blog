@@ -2,13 +2,26 @@ import type { TableRowBlockObjectResponse } from "@notionhq/client/build/src/api
 import type { ReactNode } from "react";
 import { RichText } from "@/components/notion/rich-text";
 
-export function Table({ children }: { children?: ReactNode }) {
+export function Table({
+  header,
+  children,
+}: {
+  header?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
-    <div className="scroll-thin my-5 overflow-x-auto rounded-lg border border-separator">
-      <table className="w-full table-auto border-collapse text-callout">
+    <section
+      className="scroll-thin my-6 overflow-x-auto rounded-md border border-separator"
+      aria-label="文章表格，可用方向键横向滚动"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: 可横向滚动的表格需要键盘访问
+      tabIndex={0}
+    >
+      <table className="w-full min-w-[32rem] table-auto border-collapse text-callout">
+        <caption className="sr-only">文章表格</caption>
+        {header && <thead>{header}</thead>}
         <tbody>{children}</tbody>
       </table>
-    </div>
+    </section>
   );
 }
 
@@ -26,13 +39,20 @@ export function TableRow({
       {block.table_row.cells.map((cell, idx) => {
         const isHeader = isHeaderRow || (isRowHeaderColumn && idx === 0);
         const className = isHeader
-          ? "border-separator border-b px-3 py-2.5 text-left font-semibold text-ink"
-          : "border-separator border-b px-3 py-2.5 text-ink-secondary align-top";
+          ? "border-separator border-b bg-surface/60 px-3.5 py-2.5 text-left text-[0.8125rem] font-semibold text-ink"
+          : "border-separator border-b px-3.5 py-2.5 text-[0.875rem] text-ink-secondary align-top";
         return isHeader ? (
           <th
             // biome-ignore lint/suspicious/noArrayIndexKey: stable ordered cells
             key={idx}
-            scope={isRowHeaderColumn && idx === 0 ? "row" : "col"}
+            /*
+             * 左上角同时属于表头行与表头列，但 `scope` 只能取一个值。
+             * 把它当作列标题（首列其余单元格才是行标题），
+             * 避免把真正的列标题误标成行标题。
+             */
+            scope={
+              isRowHeaderColumn && idx === 0 && !isHeaderRow ? "row" : "col"
+            }
             className={className}
           >
             <RichText rich_text={cell} />

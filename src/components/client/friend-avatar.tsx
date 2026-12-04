@@ -13,7 +13,7 @@ export function FriendAvatar({ src, name }: { src: string; name: string }) {
   if (failed) {
     return (
       <span
-        className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-canvas font-semibold text-ink-secondary text-title-3 ring-1 ring-separator"
+        className="flex size-16 items-center justify-center rounded-full bg-canvas font-semibold text-ink-secondary text-title-3 ring-1 ring-separator"
         aria-hidden="true"
       >
         {firstLetter(name)}
@@ -22,14 +22,14 @@ export function FriendAvatar({ src, name }: { src: string; name: string }) {
   }
 
   return (
-    <span className="mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-canvas ring-1 ring-separator/60">
+    <span className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-canvas ring-1 ring-separator/60">
       {/* biome-ignore lint/performance/noImgElement: external avatars from many hosts */}
       <img
         src={src}
         alt=""
         loading="lazy"
         referrerPolicy="no-referrer"
-        className="h-16 w-16 object-cover"
+        className="size-16 object-cover"
         onError={() => setFailed(true)}
       />
     </span>

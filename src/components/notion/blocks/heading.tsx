@@ -19,10 +19,10 @@ export interface HeadingContent {
  * 字号跟层级走：一篇最深只到 heading_2 的文章，它的顶层标题就该是 24px。
  */
 const SIZE_CLASS = {
-  2: "mt-10 mb-3 font-bold text-ink text-title-2 leading-8",
-  3: "mt-8 mb-2 font-semibold text-ink text-title-3 leading-7",
-  4: "mt-6 mb-1.5 font-semibold text-ink text-body leading-snug",
-  5: "mt-5 mb-1 font-semibold text-ink text-callout leading-snug",
+  2: "mt-12 mb-3 scroll-mt-24 font-bold text-ink text-title-2 leading-8 text-balance",
+  3: "mt-8 mb-2 scroll-mt-24 font-semibold text-ink text-title-3 leading-7 text-balance",
+  4: "mt-6 mb-1.5 scroll-mt-24 font-semibold text-ink text-body leading-snug text-balance",
+  5: "mt-5 mb-1 scroll-mt-24 font-semibold text-ink text-callout leading-snug text-balance",
 } as const;
 
 export type HeadingLevel = keyof typeof SIZE_CLASS;
@@ -67,53 +67,65 @@ export function Heading({
 }) {
   const Tag = `h${level}` as const as "h2" | "h3" | "h4" | "h5";
   const anchorId = id ?? headingId(content.rich_text);
+  const headingText = content.rich_text
+    .map((item) => item.plain_text)
+    .join("")
+    .trim();
   const anchor = anchorId && (
     // 锚点不是句中链接，不适用 WCAG 2.5.8 的行内例外，因此把命中区做到
     // 至少 24×24（2.5.8 AA 下限），而不是只围住那个「#」字形。
     <a
-      className="ml-1 inline-flex min-h-6 min-w-6 items-center justify-center align-middle text-ink-secondary no-underline opacity-0 transition-opacity focus-visible:opacity-100 group-hover/heading:opacity-100"
+      className="heading-anchor ml-1.5 inline-flex min-h-6 min-w-6 items-center justify-center align-middle opacity-0 transition-opacity focus-visible:opacity-100 group-hover/heading:opacity-100"
       href={`#${anchorId}`}
-      aria-label="这一节的锚点链接"
+      aria-label={headingText ? `${headingText}的锚点链接` : "这一节的锚点链接"}
     >
       #
     </a>
   );
 
-  const heading = (withAnchor: boolean) => (
-    <Tag
-      className={clsxm(
-        "group/heading",
-        SIZE_CLASS[level],
-        colorClass(content.color),
-      )}
-      id={anchorId}
-    >
+  const contentNode = (
+    <>
       <RichText rich_text={content.rich_text} />
-      {withAnchor && anchor}
-    </Tag>
+      {anchor}
+    </>
   );
 
   if (!content.is_toggleable) {
     return (
       <>
-        {heading(true)}
+        <Tag
+          className={clsxm(
+            "group/heading",
+            SIZE_CLASS[level],
+            colorClass(content.color),
+          )}
+          id={anchorId}
+        >
+          {contentNode}
+        </Tag>
         {children}
       </>
     );
   }
   /*
-   * 可折叠标题：标题元素本身放进 `<summary>`（HTML 允许 summary 内含标题内容），
-   * 而不是「summary 放一份文字 + 展开后再放一份标题」——那样展开时同一句标题
-   * 会在页面上出现两遍，读屏也会读两遍。
+   * 可折叠标题：`<summary>` 只允许 phrasing content，不能嵌入 `<h2>`…`<h5>`。
+   * 用带 heading role 的 span 占住读屏大纲；这是 phrasing content，既没有非法
+   * 嵌套，也不会在展开后重复播放同一句标题。
    *
-   * 锚链留在 `<summary>` 外：`<summary>` 里的链接会与折叠动作抢点击，
-   * 所以折叠态只提供 `id` 作为跳转目标，不给可见的 `#`。
-   * 折叠态至少让所有人看得到这是哪一节，不会变成一排「折叠内容」空壳。
+   * 折叠态不显示可见 `#`，避免锚链与折叠动作抢点击；标题上的 `id` 仍可被目录命中。
    */
   return (
     <details className="group my-1">
-      <summary className="flex cursor-pointer list-none items-center gap-1.5 before:content-['▸'] group-open:before:content-['▾']">
-        {heading(false)}
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 before:content-['▸'] group-open:before:content-['▾']">
+        {/* biome-ignore lint/a11y/useSemanticElements: summary only permits phrasing content */}
+        <span
+          className={clsxm(SIZE_CLASS[level], colorClass(content.color))}
+          id={anchorId}
+          role="heading"
+          aria-level={level}
+        >
+          <RichText rich_text={content.rich_text} />
+        </span>
       </summary>
       <div className="mt-2">{children}</div>
     </details>

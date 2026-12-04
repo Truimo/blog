@@ -7,23 +7,13 @@ import type { ReactNode } from "react";
 import { BlockWrapper } from "@/components/notion/blocks/layout";
 
 export function Divider() {
-  return <hr className="my-8 border-separator border-t" />;
+  return <hr className="my-10 w-12 border-separator border-t" />;
 }
 
 // Notion's breadcrumb requires page-parent lookups we don't perform;
 // render nothing rather than an empty stub.
 export function Breadcrumb() {
   return null;
-}
-
-// Real TOC generation needs heading anchors across the whole page,
-// which the block renderer doesn't have access to. Placeholder for now.
-export function TableOfContents() {
-  return (
-    <BlockWrapper className="my-3 rounded-xl border border-separator bg-surface px-4 py-3 text-callout text-ink-secondary">
-      目录（暂不支持自动生成）
-    </BlockWrapper>
-  );
 }
 
 export function ChildPage({
@@ -34,9 +24,9 @@ export function ChildPage({
   return (
     <BlockWrapper className="my-2">
       <span className="break-all">
-        📄&nbsp;{title}
-        <span className="text-caption text-ink-secondary">
-          （子页面，暂不支持渲染）
+        {title}
+        <span className="ml-2 text-caption text-ink-secondary">
+          子页面未展开
         </span>
       </span>
     </BlockWrapper>
@@ -51,9 +41,9 @@ export function ChildDatabase({
   return (
     <BlockWrapper className="my-2">
       <span className="break-all">
-        🗂&nbsp;{title}
-        <span className="text-caption text-ink-secondary">
-          （子数据库，暂不支持渲染）
+        {title}
+        <span className="ml-2 text-caption text-ink-secondary">
+          子数据库未展开
         </span>
       </span>
     </BlockWrapper>
@@ -80,6 +70,7 @@ export function LinkToPage({
         className="text-link underline underline-offset-2 transition-colors hover:text-link-hover"
       >
         页面链接
+        <span className="sr-only">（在新标签页打开）</span>
       </a>
     </BlockWrapper>
   );
@@ -105,8 +96,8 @@ export function MeetingNotes() {
 
 function UnsupportedNotice() {
   return (
-    <div className="my-3 rounded-xl border border-separator bg-surface px-4 py-3 text-callout text-ink-secondary">
-      此内容类型暂不支持渲染
+    <div className="my-3 border-separator border-l pl-4 text-caption text-ink-secondary italic">
+      此内容类型暂不支持在网页中显示
     </div>
   );
 }

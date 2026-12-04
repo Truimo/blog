@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { FriendAvatar } from "@/components/client/friend-avatar";
+import { FriendDirectory } from "@/components/friends/friend-directory";
 import { blogLink, blogName, friends } from "@/lib/site-info";
-import type { Friend } from "@/types";
 
 export const metadata: Metadata = {
   title: "友链",
@@ -12,44 +11,34 @@ export const metadata: Metadata = {
 export default function FriendsPage() {
   return (
     <div>
-      <header className="mb-8">
-        <h1 className="font-bold text-ink text-title-2 md:text-display">
-          朋友们
-        </h1>
-        <p className="mt-2 text-callout text-ink-secondary">
-          海内存知己，天涯若比邻
-        </p>
+      <header className="border-separator border-b pb-7">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <div>
+            <h1 className="font-bold text-ink text-title-2">朋友们</h1>
+            <p className="mt-2 max-w-xl text-callout text-ink-secondary leading-relaxed">
+              一些持续写作、值得常去看看的站点。
+            </p>
+          </div>
+          <p className="text-caption text-ink-secondary tabular-nums">
+            共 {friends.length} 个站点
+          </p>
+        </div>
       </header>
-      {/*
-       * 用容器查询而不是视口断点：这一列在正文里可能被 `column_list` 往中间缩，
-       * 按视口排会算错可用宽度，按容器排不会。
-       * `@container` 必须放在外层：写在同一个 grid 上就是自己查自己，永远不命中。
-       */}
-      <div className="@container">
-        <ul className="grid grid-cols-2 gap-3 @lg:grid-cols-3 @2xl:grid-cols-4 @lg:gap-4">
-          {friends.map((friend) => (
-            <li key={friend.link}>
-              <Item friend={friend} />
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
-}
 
-function Item({ friend }: { friend: Friend }) {
-  return (
-    <a
-      href={friend.link}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group flex min-h-11 flex-col items-center rounded-xl border border-separator bg-surface px-4 py-5 transition-colors hover:border-link focus-visible:border-link"
-    >
-      <FriendAvatar src={friend.avatar} name={friend.name} />
-      <span className="line-clamp-2 w-full text-center text-callout text-ink leading-snug transition-colors group-hover:text-link">
-        {friend.name}
-      </span>
-    </a>
+      <section aria-labelledby="friend-directory-heading" className="mt-8">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
+          <h2
+            className="font-medium text-caption text-ink-secondary tracking-[0.08em]"
+            id="friend-directory-heading"
+          >
+            友链目录
+          </h2>
+          <p className="text-caption text-ink-secondary">
+            外部链接将在新标签页打开
+          </p>
+        </div>
+        <FriendDirectory friends={friends} />
+      </section>
+    </div>
   );
 }

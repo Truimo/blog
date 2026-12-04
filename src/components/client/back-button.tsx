@@ -20,11 +20,7 @@ export function BackButton({ label }: { label: string }) {
   };
 
   return (
-    <Link
-      href="/"
-      onClick={onClick}
-      className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-separator px-4 text-callout text-ink transition-colors hover:border-link hover:text-link-hover"
-    >
+    <Link href="/" onClick={onClick} className="state-button">
       {label}
     </Link>
   );

@@ -6,6 +6,7 @@ import type {
   TextRichTextItemResponse,
 } from "@notionhq/client/build/src/api-endpoints.js";
 import katex from "katex";
+import type { ReactNode } from "react";
 import { textAnnotationClasses, textColorClass } from "@/lib/colors";
 import { clsxm } from "@/lib/utils";
 
@@ -41,17 +42,48 @@ function Text({
   if (text.text.link) {
     return (
       <a
-        className={clsxm(cls, "underline")}
+        className={clsxm(
+          cls,
+          "underline decoration-current/40 underline-offset-2 hover:decoration-current",
+        )}
         href={text.text.link.url}
-        rel="noreferrer"
+        rel="noopener noreferrer"
         target="_blank"
       >
-        {text.text.content}
+        <AnnotatedText annotations={text.annotations}>
+          {text.text.content}
+        </AnnotatedText>
+        <span className="sr-only">（在新标签页打开）</span>
       </a>
     );
   }
 
-  return <span className={cls}>{text.text.content}</span>;
+  return (
+    <AnnotatedText annotations={text.annotations} className={cls}>
+      {text.text.content}
+    </AnnotatedText>
+  );
+}
+
+/**
+ * Notion 的粗体/斜体/删除线是语义，不只是样式。
+ * 保留样式类，同时换成对应的原生元素，读屏才能正确强调与省略。
+ */
+function AnnotatedText({
+  annotations,
+  className,
+  children,
+}: {
+  annotations: RichTextItemResponseCommon["annotations"];
+  className?: string;
+  children: ReactNode;
+}) {
+  let node: ReactNode = children;
+  if (annotations.strikethrough) node = <del>{node}</del>;
+  if (annotations.underline) node = <u>{node}</u>;
+  if (annotations.italic) node = <em>{node}</em>;
+  if (annotations.bold) node = <strong>{node}</strong>;
+  return <span className={className}>{node}</span>;
 }
 
 function Mention({
@@ -82,9 +114,12 @@ function Mention({
   if (mention.href) {
     return (
       <a
-        className={clsxm(cls, "underline")}
+        className={clsxm(
+          cls,
+          "underline decoration-current/40 underline-offset-2 hover:decoration-current",
+        )}
         href={mention.href}
-        rel="noreferrer"
+        rel="noopener noreferrer"
       >
         {mention.plain_text}
       </a>

@@ -1,0 +1,9 @@
+import { notionFileResponse } from "@/lib/notion-file";
+
+export async function GET(
+  _request: Request,
+  ctx: RouteContext<"/api/notion/audio/[id]">,
+) {
+  const { id } = await ctx.params;
+  return notionFileResponse(id, ["audio"], "audio");
+}

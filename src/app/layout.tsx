@@ -44,8 +44,8 @@ export const viewport: Viewport = {
   // 让浏览器自带的滚动条与表单控件跟随系统深浅；静态导出，不会把路由变动态
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f5f7" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f3ed" },
+    { media: "(prefers-color-scheme: dark)", color: "#131211" },
   ],
 };
 
@@ -61,7 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           href={`${blogLink}/feed`}
         />
       </head>
-      <body className="antialiased">
+      <body>
         <a className="skip-link" href="#main">
           跳到正文
         </a>
@@ -71,13 +71,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer />
         <Analytics />
-        <script
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: static console greeting
-          dangerouslySetInnerHTML={{
-            __html:
-              'console.log("%c Truimo\'s Blog %c https://github.com/Truimo/blog ", "color: #fff; margin: 1em 0; padding: 5px 0; background: #0369a1;", "margin: 1em 0; padding: 5px 0; background: #efefef;");',
-          }}
-        />
         <Script
           strategy="afterInteractive"
           src={umamiScript}

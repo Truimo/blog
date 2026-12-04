@@ -21,12 +21,12 @@ export function ColumnList({
 }) {
   const template = colTemplate(ratios);
   return (
-    <BlockWrapper>
+    <BlockWrapper className="my-2">
       {/* 容器必须是祖先，不能是被查询的元素本身：
           把 `@container` 和 `@lg:` 写在同一个元素上等于问自己有多宽，永远不会命中。 */}
       <div className="@container">
         <div
-          className="grid grid-cols-1 gap-x-3 @lg:grid-cols-(--col-template)"
+          className="grid grid-cols-1 gap-x-6 @lg:grid-cols-(--col-template)"
           style={{ "--col-template": template } as CSSProperties}
         >
           {children}

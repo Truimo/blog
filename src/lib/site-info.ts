@@ -12,9 +12,13 @@ export const blogDescription: string = "浅小沫的博客";
 export const blogLink: string = "https://blog.truimo.com";
 export const blogIcon: string = "https://assets.truimo.com/avatars/min.png";
 export const blogAuthor: string = "浅小沫";
+/** 页头副题：保持稳定的静态文案。 */
+export const blogTagline: string = "技术、阅读与生活";
 
 export const umamiScript: string = "https://analyze.truimo.com/script.js";
 export const umamiId: string = "b7b36478-04be-4a70-9a63-8c041d757780";
+
+export const aboutLink: string = "https://www.truimo.com/about";
 
 export const friends: Friend[] = [
   {

@@ -2,98 +2,129 @@
 @import "katex/dist/katex.min.css";
 
 /*
- * 设计令牌
+ * Editorial design system
  *
- * 浅色值写在这里，深色模式在同一批变量上覆盖（见下方 prefers-color-scheme 块）。
- * 这样每个令牌只有一处定义、一处覆盖，读取方（Tailwind 类与手写 CSS）都只认变量名。
+ * 语义分层：canvas（页面纸面）→ surface（次级纸面）→ surface-raised（浮层）。
+ * 文字只用 ink / ink-secondary / ink-tertiary；结构线只用 separator。
+ * 浅色为默认值，深色在 prefers-color-scheme 中覆盖同一批变量。
  *
- * 括号内数字是该颜色在画布/表面上的 WCAG 对比度实测值（正文需 ≥ 4.5）。
+ * 对比度均为 WCAG 2.x 实测值（正文 ≥ 4.5，大字/图形 ≥ 3）：
+ * - ink / canvas 15.86；ink / surface 16.71
+ * - ink-secondary / canvas 6.38；ink-tertiary / canvas 4.57
+ * - link / canvas 6.44；link / surface 6.78
+ * - button-fg / accent 6.77；accent / canvas 6.12
+ * - 深色 ink / canvas 16.05；secondary 9.12；tertiary 7.33
+ * - 深色 link 9.94；button-fg / accent 8.98
+ * - 高对比度浅色：secondary 10.04；tertiary 8.57；link 8.57；hover 11.57
+ * - 高对比度深色：secondary 13.40；tertiary 10.99；link 12.96；hover 15.87
  */
 @theme {
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
-    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
-    "Noto Sans SC", "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji",
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
+    "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji";
+  --font-serif:
+    "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino,
+    "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia,
+    serif;
   --font-mono:
     "OperatorMonoSSmLig Nerd Font", "Cascadia Code PL",
     "FantasqueSansMono Nerd Font", "operator mono", "JetBrainsMono",
-    "Fira code Retina", "Fira code", "Consolas", Monaco, "Hannotate SC",
+    "Fira code Retina", "Fira code", Consolas, Monaco, "Hannotate SC",
     monospace, -apple-system;
 
-  /* 画布与表面 */
-  --color-canvas: #f5f5f7;
-  --color-surface: #ffffff;
+  /* 纸面与表面 */
+  --color-canvas: #f6f3ed;
+  --color-surface: #fbf9f5;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #efe9df;
 
-  /* 文字 */
-  --color-ink: #1d1d1f; /* 15.46 / 16.83 */
-  --color-ink-secondary: #636366; /* 5.50 / 5.99 */
+  /* 墨色层级 */
+  --color-ink: #1a1917;
+  --color-ink-secondary: #5d584f;
+  --color-ink-tertiary: #746e63;
 
-  /* 分隔线：仅作装饰，不承载文字 */
-  --color-separator: #d2d2d7;
+  /* 结构线 */
+  --color-separator: #ded7cb;
+  --color-separator-strong: #c7beb0;
 
-  /*
-   * 链接与焦点环共用一个蓝："可点"这件事只有一种颜色。
-   * 深色那套沿用原 accent-strong，浅色那套比 #0066cc 再深一档，
-   * 两者都过 4.5（焦点环只需 3:1），因此不为它单独开第五个蓝。
-   */
-  --color-link: #0369a1; /* 5.45 / 5.93 */
-  --color-link-hover: #075985; /* 6.95 / 7.56 */
+  /* 可交互 */
+  --color-link: #1e5f74;
+  --color-link-hover: #174c5d;
+  --color-accent: #9b3d2e;
+  --color-accent-hover: #7d3025;
+  --color-accent-soft: #ead9d1;
+  --color-button-fg: #ffffff;
 
-  /* 强调色：只作选中底与主按钮填充，不再承担链接或焦点色 */
-  --color-accent: #0066cc; /* 白字 5.57 */
-  --color-accent-hover: #004d99; /* 白字 8.33 */
+  /* 行内代码与状态 */
+  --color-code-inline: #8b2f2f;
+  --color-code-surface: #ece5da;
+  --color-skeleton: #ded7cb;
 
-  /* 行内代码 */
-  --color-code-inline: #b91c1c; /* 5.10 / 5.48（压在行内代码底色上） */
-
-  /* 加载骨架：比分隔线更淡，但要在画布上看得见 */
-  --color-skeleton: #c8c8cf; /* 1.53 */
-
-  /* 相对字号高度：Notion 页面图标与自定义 emoji 要跟所在行字高一致 */
+  /* 相对字高：Notion 自定义 emoji 跟随当前行 */
   --height-em: 1em;
 
-  /* 字号节奏：字号 + 行高 + 字距成套定义，避免各处零散写 leading-* */
-  /* 中文标题不给负字距：方块字互相贴住会让字与字粘连 */
-  --text-display: clamp(2rem, 1.35rem + 2.6vw, 3.25rem);
-  --text-display--line-height: 1.1;
+  /*
+   * 字号用 rem，跟随浏览器系统缩放；行高按中文长文调校。
+   * display 只用于首页刊头/文章标题，正文不无限放大。
+   */
+  --text-display: clamp(2.25rem, 1.55rem + 2.8vw, 3.75rem);
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.035em;
+
+  --text-headline: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
+  --text-headline--line-height: 1.16;
+  --text-headline--letter-spacing: -0.025em;
 
   --text-title-2: 1.5rem;
-  --text-title-2--line-height: 1.25;
+  --text-title-2--line-height: 1.28;
 
   --text-title-3: 1.25rem;
-  --text-title-3--line-height: 1.35;
+  --text-title-3--line-height: 1.38;
 
-  /* 正文：中文长文 1.75 行高 */
   --text-body: 1.0625rem;
-  --text-body--line-height: 1.75;
+  --text-body--line-height: 1.78;
 
   --text-callout: 0.9375rem;
-  --text-callout--line-height: 1.55;
+  --text-callout--line-height: 1.62;
 
   --text-caption: 0.8125rem;
-  --text-caption--line-height: 1.45;
+  --text-caption--line-height: 1.5;
+
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.08em;
+
+  /* 内容宽度 */
+  --content-width: 44rem;
+  --reading-width: 42rem;
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
-    --color-canvas: #0a0a0a;
-    --color-surface: #1c1c1e;
+    --color-canvas: #131211;
+    --color-surface: #1b1917;
+    --color-surface-raised: #24211d;
+    --color-surface-sunken: #0e0d0c;
 
-    --color-ink: #f5f5f7; /* 18.18 / 15.63 */
-    --color-ink-secondary: #a1a1a6; /* 7.70 / 6.61 */
+    --color-ink: #f2ede4;
+    --color-ink-secondary: #bcb4a8;
+    --color-ink-tertiary: #a9a196;
 
-    --color-separator: #38383a;
+    --color-separator: #35312c;
+    --color-separator-strong: #514a42;
 
-    --color-link: #38bdf8; /* 9.24 / 7.94 */
-    --color-link-hover: #7dd3fc; /* 11.87 / 10.21 */
+    --color-link: #7fc8d8;
+    --color-link-hover: #a9e0eb;
+    --color-accent: #e6a490;
+    --color-accent-hover: #f0b9a8;
+    --color-accent-soft: #3b2923;
+    --color-button-fg: #131211;
 
-    --color-accent: #2997ff; /* 画布字 6.57 */
-    --color-accent-hover: #63a9ff; /* 画布字 8.15 */
-
-    --color-code-inline: #f19990; /* 7.86 / 6.51 */
-
-    --color-skeleton: #38383f; /* 1.70 */
+    --color-code-inline: #f2b0a6;
+    --color-code-surface: #302b26;
+    --color-skeleton: #35312c;
   }
 }
 
@@ -123,27 +154,47 @@
 
 :root {
   color-scheme: light dark;
-  /* 顶栏高度：.site-header 与 .main 的最小高度计算共用同一个值 */
-  --header-h: 3rem;
+  /* 页头与锚点、首屏高度共用；保持 <= 4rem 的单层粘性顶栏 */
+  --header-h: 3.5rem;
+  /* 兼容旧页面里可能引用的宽度变量 */
+  --site-content-width: var(--content-width);
+  --site-reading-width: var(--reading-width);
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
 }
 
 html {
   height: 100%;
   font-size: 100%;
   -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  -webkit-tap-highlight-color: transparent;
   scrollbar-gutter: stable;
-  /* 锚点落在粘性顶栏下方，而不是被它盖住 */
-  scroll-padding-top: calc(var(--header-h) + 1rem);
+  scroll-padding-top: calc(var(--header-h) + 1.25rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
   min-height: 100%;
+  margin: 0;
   font-size: var(--text-body);
-  line-height: 1.75;
+  line-height: var(--text-body--line-height);
   font-family: var(--font-sans), sans-serif;
   background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(circle at 18% 8%, rgb(155 61 46 / 4%), transparent 28rem),
+    radial-gradient(circle at 82% 2%, rgb(30 95 116 / 3%), transparent 30rem);
   color: var(--color-ink);
+  text-rendering: optimizeLegibility;
+  font-synthesis: none;
   padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
     env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
 }
@@ -158,24 +209,56 @@ samp {
   font-size: 1em;
 }
 
-/* 长文换行：正文段落避免孤字（标题单独用 text-balance 类，见各页面） */
 p {
+  margin: 0;
   text-wrap: pretty;
 }
 
-/*
- * 选中文字：淡染底 + 墨色字。
- * 实底白字方案实测只有 2.77:1，这里两个方向都留出了十余倍余量。
- */
-::selection {
-  background-color: #d3eefb;
-  color: var(--color-ink); /* 13.94 */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  text-wrap: balance;
 }
 
-@media (prefers-color-scheme: dark) {
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+/*
+ * 选中文字：用浅蓝纸面 + 墨色，避免深色选中块吞掉正文。
+ * 浅色 13.95:1，深色 10.11:1。
+ */
+::selection {
+  background-color: #d8e8ec;
+  color: var(--color-ink);
+}
+
+@media screen and (prefers-color-scheme: dark) {
   ::selection {
-    background-color: #123a52;
-    color: var(--color-ink); /* 11.00 */
+    background-color: #243b43;
+    color: var(--color-ink);
   }
 }
 
@@ -184,20 +267,24 @@ p {
   outline-offset: 3px;
 }
 
-/* 跳到正文：默认不在视口内，键盘聚焦时才出现 */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* 跳到正文：键盘聚焦时才出现，不参与初始布局 */
 .skip-link {
   position: fixed;
   top: 0.75rem;
   left: 0.75rem;
-  z-index: 50;
+  z-index: 100;
   transform: translateY(-200%);
-  border: 1px solid var(--color-separator);
+  border: 1px solid var(--color-separator-strong);
   border-radius: 999px;
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-raised);
   color: var(--color-ink);
   padding: 0.625rem 1rem;
   font-size: var(--text-callout);
-  font-weight: 600;
+  font-weight: 650;
   box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
   transition: transform 150ms ease-out;
 }
@@ -206,100 +293,597 @@ p {
   transform: translateY(0);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .skip-link {
-    transition: none;
-  }
-}
-
 /*
- * 全站内容列：列表页 max-w-3xl、正文页 max-w-2xl，各自在页面里收一层。
- * 这里只定外层容器，不再用 max-w-6xl 把文字拉到 70 字/行。
+ * 全站内容列：单列、可读宽度约 60–72 个拉丁字符。
+ * .main 是稳定的静态壳；页面不需要再包一层 max-w-6xl。
  */
 .main {
-  @apply relative m-auto max-w-3xl px-4 py-10;
-  min-height: calc(100vh - var(--header-h) - 5rem);
+  position: relative;
+  width: 100%;
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding: clamp(2.25rem, 5vw, 4rem) clamp(1rem, 4vw, 2rem) 4rem;
+  min-height: calc(100vh - var(--header-h) - 8rem);
+}
+
+.main:focus {
+  outline: none;
 }
 
 .main .fill {
-  min-height: calc(100vh - var(--header-h) - 7rem);
+  min-height: calc(100vh - var(--header-h) - 10rem);
 }
 
-/* 移动端地址栏收展时不跳：支持的浏览器用 dvh 覆盖上面的 vh 值 */
+/* 页面级 h1 统一用衬线刊头；正文内部没有 h1，不会误伤 Notion 内容。 */
+.main h1 {
+  font-family: var(--font-serif);
+  letter-spacing: -0.03em;
+}
+
 @supports (height: 100dvh) {
   .main {
-    min-height: calc(100dvh - var(--header-h) - 5rem);
+    min-height: calc(100dvh - var(--header-h) - 8rem);
   }
   .main .fill {
-    min-height: calc(100dvh - var(--header-h) - 7rem);
+    min-height: calc(100dvh - var(--header-h) - 10rem);
   }
 }
 
-/*
- * 顶栏：48px、sticky、不透明画布底。
- * 不加毛玻璃——导航是页面的固定骨架，不是浮在内容上的控件层；
- * 半透明会让正文滚到顶栏下方时透出来，实测次级导航文字只有 3.81:1。
- */
+/* 页头：单层、紧凑、有实底 fallback；毛玻璃只作为增强 */
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 30;
   min-height: var(--header-h);
-  border-bottom: 1px solid var(--color-separator);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--color-separator) 80%, transparent);
   background-color: var(--color-canvas);
 }
 
-/* ---- 加载骨架 ---- */
-.skeleton-bar {
-  border-radius: 999px;
-  background-color: var(--color-skeleton);
+@supports (backdrop-filter: blur(1px)) {
+  .site-header {
+    background-color: color-mix(in srgb, var(--color-canvas) 88%, transparent);
+    backdrop-filter: saturate(1.15) blur(14px);
+  }
 }
 
-/* 文章正文中的链接使用链接色 */
+.site-header__inner {
+  display: flex;
+  min-height: var(--header-h);
+  max-width: var(--content-width);
+  margin-inline: auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+.site-header__inner > nav {
+  flex: 0 0 auto;
+}
+
+.site-header__brand-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.site-brand {
+  display: inline-flex;
+  min-height: 2.75rem;
+  min-width: 0;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.site-brand__mark {
+  display: grid;
+  width: 1.125rem;
+  height: 1.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--color-separator-strong);
+  border-radius: 0.125rem;
+  color: var(--color-accent);
+  font-family: var(--font-serif);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.site-brand__name {
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-brand__meta {
+  display: none;
+  color: var(--color-ink-tertiary);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav__link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border-radius: 999px;
+  padding-inline: 0.75rem;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-callout);
+  text-decoration: none;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease;
+}
+
+.site-nav__link:hover {
+  color: var(--color-ink);
+}
+
+.site-nav__link[aria-current="page"] {
+  background-color: var(--color-surface-sunken);
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+.site-nav__link[data-external="true"]::after {
+  content: "↗";
+  margin-left: 0.25rem;
+  color: var(--color-ink-tertiary);
+  font-size: 0.75em;
+}
+
+.state-page__title {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  font-weight: 700;
+}
+
+/* 文章正文：标题区宽度由页面组件控制，这里只负责正文阅读节奏 */
+.article-header {
+  padding-bottom: clamp(1.5rem, 4vw, 2.25rem);
+  border-bottom: 1px solid var(--color-separator);
+}
+
+/* 文章正文：以元素选择器覆盖 Notion 输出，不依赖页面内零散类 */
+.article-body {
+  max-width: 68ch;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: 1.82;
+  overflow-wrap: break-word;
+}
+
+.article-body > :first-child {
+  margin-top: 0;
+}
+
+.article-body > :last-child {
+  margin-bottom: 0;
+}
+
+.article-body p {
+  margin-block: 0.85em;
+  line-height: 1.82;
+}
+
+.article-body h2,
+.article-body h3,
+.article-body h4,
+.article-body h5 {
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  text-wrap: balance;
+}
+
+.article-body h2 {
+  margin-top: 2.4em;
+  margin-bottom: 0.65em;
+  padding-top: 0.6em;
+  border-top: 1px solid var(--color-separator);
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+}
+
+.article-body h3 {
+  margin-top: 1.9em;
+  margin-bottom: 0.45em;
+  font-size: 1.3125rem;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  line-height: 1.36;
+}
+
+.article-body h4,
+.article-body h5 {
+  margin-top: 1.6em;
+  margin-bottom: 0.35em;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
 .article-body a {
   color: var(--color-link);
-  text-underline-offset: 2px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
 
 .article-body a:hover {
   color: var(--color-link-hover);
+  text-decoration-thickness: 2px;
 }
 
-/*
- * 锚点落点：留出页头高度，深链不会被粘性页头盖住。
- * 写在全局而不是各标题的 inline style 里，任何带 id 的元素都受益。
- */
+.article-body :where(a, button, summary, [tabindex]):focus-visible {
+  border-radius: 0.125rem;
+  outline-offset: 0.2em;
+}
+
+.article-body :where(pre, table) {
+  max-width: 100%;
+}
+
 .article-body :is(h2, h3, h4, h5)[id] {
-  scroll-margin-top: calc(var(--header-h) + 1rem);
+  scroll-margin-top: calc(var(--header-h) + 1.5rem);
 }
 
-/* 表格最后一行不再画分隔线，避免与外层圆角边框叠成两像素 */
+.article-body strong,
+.article-body b {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+/* 子标题内的粗体继承标题字重，避免 Notion 的 bold 把标题整体再压黑一层。 */
+.article-body :is(h2, h3, h4, h5) :is(strong, b) {
+  font-weight: inherit;
+}
+
+.article-body ul,
+.article-body ol {
+  margin-block: 0.9em;
+  padding-left: 1.6em;
+}
+
+.article-body li {
+  margin-block: 0.3em;
+}
+
+.article-body li::marker {
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.article-body li > ul,
+.article-body li > ol {
+  margin-block: 0.35em 0.1em;
+}
+
+.article-body blockquote {
+  margin-block: 1.5em;
+  padding: 0.25em 0 0.25em 1.25em;
+  border-left: 2px solid var(--color-accent);
+  color: var(--color-ink-secondary);
+  font-family: var(--font-serif);
+  font-size: 1.0625em;
+  line-height: 1.8;
+}
+
+.article-body blockquote p {
+  margin-block: 0.5em;
+}
+
+.article-body hr {
+  margin-block: 2.5em;
+  border: 0;
+  border-top: 1px solid var(--color-separator);
+}
+
+.article-body img,
+.article-body video {
+  height: auto;
+  border-radius: 0.375rem;
+}
+
+.article-body :where(figcaption) {
+  margin-top: 0.5rem;
+  color: var(--color-ink-tertiary);
+  font-size: var(--text-caption);
+  line-height: 1.55;
+  text-align: center;
+}
+
+.article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-callout);
+}
+
+.article-body th,
+.article-body td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--color-separator);
+  text-align: left;
+  vertical-align: top;
+}
+
+.article-body th {
+  background-color: var(--color-surface-sunken);
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
 .article-body table tr:last-child td,
 .article-body table tr:last-child th {
   border-bottom: 0;
 }
 
+/* 标题锚点继承标题色，而不是套用正文链接的彩色下划线。 */
+.article-body .heading-anchor {
+  color: var(--color-ink-tertiary);
+  text-decoration: none;
+}
+
+.article-body .heading-anchor:hover {
+  color: var(--color-link-hover);
+}
+
 .notion-code {
-  background-color: rgba(135, 131, 120, 0.15);
+  border: 1px solid color-mix(in srgb, var(--color-separator) 70%, transparent);
+  border-radius: 0.25rem;
+  background-color: var(--color-code-surface);
   color: var(--color-code-inline);
-  border-radius: 4px;
-  padding: 0.2em 0.4em;
-  font-size: 85%;
-}
-.notion-code + .notion-code {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-  padding-left: 0;
+  padding: 0.12em 0.35em;
+  font-size: 0.875em;
+  box-decoration-break: clone;
 }
 
-.notion-code:has(+ .notion-code) {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-  padding-right: 0;
+.article-body mark {
+  background-color: var(--color-accent-soft);
+  color: var(--color-ink);
+  padding-inline: 0.1em;
 }
 
-/* Shiki dual-theme: dark scheme picks the dark CSS variables */
-@media (prefers-color-scheme: dark) {
+/* 兼容现有页面使用的工具按钮 */
+.state-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-separator-strong);
+  border-radius: 999px;
+  padding-inline: 1rem;
+  color: var(--color-ink);
+  cursor: pointer;
+  font-size: var(--text-callout);
+  text-decoration: none;
+  transition:
+    color 140ms ease,
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.state-button:hover {
+  border-color: var(--color-link);
+  background-color: var(--color-surface);
+  color: var(--color-link-hover);
+}
+
+.state-button:focus-visible {
+  border-color: var(--color-link);
+}
+
+.state-button--primary {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  color: var(--color-button-fg);
+}
+
+.state-button--primary:hover {
+  border-color: var(--color-accent-hover);
+  background-color: var(--color-accent-hover);
+  color: var(--color-button-fg);
+}
+
+.state-button--primary:focus-visible {
+  border-color: var(--color-accent-hover);
+}
+
+/* 404 / 500：编号退后，标题与操作居中但保留编辑刊物的留白 */
+.state-page {
+  display: flex;
+  min-height: 56vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block: clamp(2rem, 8vw, 5rem);
+  text-align: center;
+}
+
+.state-page__title {
+  max-width: 18ch;
+  margin-top: 0.75rem;
+  font-size: var(--text-headline);
+  letter-spacing: var(--text-headline--letter-spacing);
+  line-height: var(--text-headline--line-height);
+}
+
+.state-page__description {
+  max-width: 30rem;
+  margin-top: 0.875rem;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-callout);
+  line-height: 1.7;
+}
+
+.site-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+/* 章节签名：短横线 + 弱化编号，全站只出现在阅读相关位置 */
+.section-marker {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--color-ink-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.section-marker::before {
+  content: "";
+  width: 1.5rem;
+  height: 1px;
+  flex: 0 0 auto;
+  background-color: var(--color-accent);
+}
+
+/* 页脚：桌面左右分栏，移动端自然堆叠 */
+.site-footer {
+  margin-top: clamp(3rem, 8vw, 6rem);
+  border-top: 1px solid var(--color-separator);
+}
+
+.site-footer__inner {
+  display: grid;
+  max-width: var(--content-width);
+  margin-inline: auto;
+  gap: 2rem;
+  padding: 2.25rem clamp(1rem, 4vw, 2rem) 2.5rem;
+}
+
+.site-footer__brand {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.site-footer__name {
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.site-footer__tagline,
+.site-footer__legal,
+.site-footer__tech {
+  color: var(--color-ink-tertiary);
+  font-size: var(--text-caption);
+  line-height: 1.65;
+}
+
+.site-footer__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-callout);
+  text-decoration: none;
+}
+
+.site-footer__link:hover {
+  color: var(--color-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.site-footer__name:hover {
+  color: var(--color-link-hover);
+}
+
+/* 骨架：静态壳里只替换数据区，不替换品牌头与页面框架 */
+.skeleton-bar {
+  border-radius: 999px;
+  background-color: var(--color-skeleton);
+}
+
+.code-card,
+.mermaid-canvas {
+  overflow-wrap: normal;
+}
+
+/* 阅读进度：只在支持 scroll-driven animation 且不要求减少动效时出现 */
+.article-reading-progress {
+  display: none;
+}
+
+.article-reading-progress__bar {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+@supports (animation-timeline: scroll()) {
+  .article-reading-progress {
+    display: block;
+  }
+
+  .article-reading-progress__bar {
+    animation: article-reading-progress linear forwards;
+    animation-timeline: scroll(root block);
+  }
+
+  @keyframes article-reading-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-reading-progress {
+    display: none;
+  }
+}
+
+/* Shiki dual-theme */
+@media screen and (prefers-color-scheme: dark) {
   .shiki,
   .shiki span {
     color: var(--shiki-dark) !important;
@@ -307,11 +891,7 @@ p {
   }
 }
 
-/*
- * 签名：描线一次后停在完成态，颜色跟随正文墨色。
- * 动效默认不发生在减少动效偏好下：写在 no-preference 里，
- * 而不是先动再全部推到 0.01ms。
- */
+/* 签名：描线一次后停在完成态 */
 .signature {
   float: right;
   margin-left: calc(var(--spacing) * 4);
@@ -346,201 +926,587 @@ p {
   }
 }
 
-/* 减少动效：直接停在完成态，不允许停在半截 */
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-bar {
+    animation: skeleton-breathe 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes skeleton-breathe {
+  0%,
+  100% {
+    opacity: 0.64;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .signature path {
     stroke-dashoffset: 0;
     fill: var(--color-ink);
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
-    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
-/* ---- Notion 动态文字色 ---- */
-/* 浅色值按对比度重新调过（原值最低只有 2.53），色相保持不变 */
+/* notion 动态文字色：保持原色相，浅色按纸面重新校准 */
 .notion-gray {
-  color: rgba(111, 110, 106, 1); /* 4.69 */
+  color: #6f6e6a;
 }
 .notion-brown {
-  color: rgba(143, 96, 73, 1); /* 4.90 */
+  color: #8f6049;
 }
 .notion-orange {
-  color: rgba(163, 90, 9, 1); /* 4.79 */
+  color: #a35a09;
 }
 .notion-yellow {
-  color: rgba(138, 100, 32, 1); /* 4.91 */
+  color: #8a6420;
 }
 .notion-green {
-  color: rgba(61, 118, 88, 1); /* 4.91 */
+  color: #3d7658;
 }
 .notion-blue {
-  color: rgba(47, 114, 153, 1); /* 4.84 */
+  color: #2f7299;
 }
 .notion-purple {
-  color: rgba(131, 90, 159, 1); /* 4.91 */
+  color: #835a9f;
 }
 .notion-pink {
-  color: rgba(173, 67, 121, 1); /* 5.00 */
+  color: #ad4379;
 }
 .notion-red {
-  color: rgba(184, 68, 63, 1); /* 4.90 */
+  color: #b8443f;
 }
 
-/* ---- Notion 动态背景色 ---- */
 .notion-gray-background {
-  background-color: rgba(248, 248, 247, 1);
+  background-color: #eeebe5;
 }
 .notion-brown-background {
-  background-color: rgba(244, 238, 238, 1);
+  background-color: #efe3dc;
 }
 .notion-orange-background {
-  background-color: rgba(251, 236, 221, 1);
+  background-color: #f5e2cf;
 }
 .notion-yellow-background {
-  background-color: rgba(251, 243, 219, 1);
+  background-color: #f4e8c9;
 }
 .notion-green-background {
-  background-color: rgba(237, 243, 236, 1);
+  background-color: #e1ebe1;
 }
 .notion-blue-background {
-  background-color: rgba(231, 243, 248, 1);
+  background-color: #dfeaf0;
 }
 .notion-purple-background {
-  background-color: rgba(248, 243, 252, 1);
+  background-color: #ece2f1;
 }
 .notion-pink-background {
-  background-color: rgba(252, 241, 246, 1);
+  background-color: #f2dfe7;
 }
 .notion-red-background {
-  background-color: rgba(253, 235, 236, 1);
+  background-color: #f3ddda;
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   .notion-gray {
-    color: rgba(155, 155, 155, 1);
+    color: #9b9b9b;
   }
   .notion-brown {
-    color: rgba(186, 133, 111, 1);
+    color: #ba856f;
   }
   .notion-orange {
-    color: rgba(199, 125, 72, 1);
+    color: #c77d48;
   }
   .notion-yellow {
-    color: rgba(202, 152, 77, 1);
+    color: #ca984d;
   }
   .notion-green {
-    color: rgba(82, 158, 114, 1);
+    color: #529e72;
   }
   .notion-blue {
-    color: rgba(55, 154, 211, 1);
+    color: #379ad3;
   }
   .notion-purple {
-    color: rgba(173, 132, 226, 1);
+    color: #ad84e2;
   }
   .notion-pink {
-    color: rgba(222, 116, 172, 1);
+    color: #de74ac;
   }
   .notion-red {
-    color: rgba(233, 117, 115, 1);
+    color: #e97573;
   }
 
   .notion-gray-background {
-    background-color: rgba(47, 47, 47, 1);
+    background-color: #2f2d2a;
   }
   .notion-brown-background {
-    background-color: rgba(74, 50, 40, 1);
+    background-color: #4a332b;
   }
   .notion-orange-background {
-    background-color: rgba(92, 59, 35, 1);
+    background-color: #5c3d25;
   }
   .notion-yellow-background {
-    background-color: rgba(86, 67, 40, 1);
+    background-color: #55462c;
   }
   .notion-green-background {
-    background-color: rgba(36, 61, 48, 1);
+    background-color: #263f32;
   }
   .notion-blue-background {
-    background-color: rgba(20, 58, 78, 1);
+    background-color: #183b4c;
   }
   .notion-purple-background {
-    background-color: rgba(60, 45, 73, 1);
+    background-color: #3c2d49;
   }
   .notion-pink-background {
-    background-color: rgba(78, 44, 60, 1);
+    background-color: #4e2c3c;
   }
   .notion-red-background {
-    background-color: rgba(82, 46, 42, 1);
+    background-color: #512e2b;
   }
 }
 
-/* ---- Mermaid 图表画布 ---- */
+/* Mermaid 与代码卡片 */
 .mermaid-canvas {
-  background-color: var(--color-surface);
   border: 1px solid var(--color-separator);
-  border-radius: 12px;
+  border-radius: 0.375rem;
+  background-color: var(--color-surface);
   padding: 1.25rem;
   margin-block: 0.5rem;
-  text-align: center;
+  color: var(--color-ink-secondary);
   font-family: var(--font-mono), monospace;
   font-size: 0.8125rem;
-  color: var(--color-ink-secondary);
   line-height: 1.6;
+  text-align: center;
+}
+
+.mermaid-canvas .mermaid-source {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  text-align: left;
+  white-space: pre;
 }
 
 .mermaid-canvas svg {
   display: inline-block;
-  max-width: 100%;
   height: auto;
+  max-width: 100%;
 }
 
-/* ---- 代码卡片 ---- */
 .code-card {
   position: relative;
-  background-color: #ececed;
-  border: 1px solid var(--color-separator);
-  border-radius: 12px;
-  padding: 1.25rem;
   overflow: hidden;
-}
-
-@media (prefers-color-scheme: dark) {
-  .code-card {
-    background-color: #1c2026;
-  }
+  border: 1px solid var(--color-separator);
+  border-radius: 0.375rem;
+  background-color: var(--color-surface-sunken);
+  padding: 1.25rem;
 }
 
 .code-card .shiki,
 .code-card pre {
-  background-color: transparent !important;
   margin: 0;
+  background-color: transparent !important;
 }
 
 .code-card pre code {
-  font-size: 14px;
-  line-height: 1.7;
   font-family: var(--font-mono), monospace;
+  font-size: 0.875rem;
+  line-height: 1.7;
 }
 
-.code-card .language-tip {
-  position: absolute;
-  top: 0;
-  right: 0;
-  font-size: 0.75em;
-  padding: 0.375em 0.75em;
-  color: var(--color-ink-secondary);
-  user-select: none;
-  pointer-events: none;
-}
-
-/* 代码块与可横向滚动的表格：细滚动条，不支持时退回系统默认 */
 .scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-separator) transparent;
+  scrollbar-color: var(--color-separator-strong) transparent;
+}
+
+/* 原生滚动条：只在 WebKit 里覆盖，其他浏览器保持系统控件 */
+@supports selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+    background-color: var(--color-separator-strong);
+  }
+}
+
+/* 窄屏优先保证品牌与关键导航，再收起次要入口（页脚仍保留「关于」）。 */
+@media (max-width: 32rem) {
+  :root {
+    --header-h: 3.75rem;
+  }
+
+  .site-brand__meta {
+    display: none;
+  }
+
+  .site-header__inner {
+    gap: 0.5rem;
+    padding-block: 0;
+  }
+
+  .site-brand {
+    min-height: 2.5rem;
+  }
+
+  .site-nav {
+    margin-inline: -0.25rem;
+  }
+
+  .site-nav__item--optional {
+    /* 32rem 以下只让「关于」这一步让位，RSS 始终保留在页头。 */
+    display: none;
+  }
+
+  .site-nav__link {
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 26rem) {
+  .site-brand {
+    gap: 0.375rem;
+  }
+
+  .site-brand__name {
+    max-width: 7rem;
+    font-size: 0.9375rem;
+  }
+
+  .site-nav__link {
+    padding-inline: 0.375rem;
+  }
+
+  .site-nav__link {
+    font-size: 0.8125rem;
+  }
+}
+
+/* 系统字号放大或 200% 缩放：导航可换到第二行，但仍是一条粘性页头 */
+@media (max-width: 20rem) {
+  :root {
+    /* calc() 需要长度；auto 会让锚点偏移与目录吸附全部失效。 */
+    --header-h: 6.5rem;
+  }
+
+  .site-header__inner {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    padding-block: 0.375rem;
+  }
+
+  .site-nav {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (min-width: 48rem) {
+  .site-brand__meta {
+    display: inline;
+  }
+
+  .site-footer__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .site-footer__brand {
+    max-width: 24rem;
+  }
+
+  .site-footer__nav {
+    justify-content: flex-end;
+  }
+}
+
+/* 高对比度：不使用低对比装饰色，结构线加深 */
+@media (prefers-contrast: more) {
+  :root {
+    --color-ink-secondary: #3f3b35;
+    --color-ink-tertiary: #4a453e;
+    --color-separator: #8f877b;
+    --color-separator-strong: #6b6459;
+    --color-link: #0b4c5f;
+    --color-link-hover: #073744;
+  }
+
+  .site-header {
+    border-bottom-color: var(--color-separator-strong);
+  }
+
+  .article-header {
+    border-color: var(--color-separator-strong);
+  }
+
+  .article-body :is(h2, hr, blockquote),
+  .site-footer {
+    border-color: var(--color-separator-strong);
+  }
+
+  .state-page__title {
+    font-weight: 800;
+  }
+
+  .section-marker::before {
+    background-color: var(--color-separator-strong);
+  }
+
+  /* Notion 的动态彩色不能绕过系统高对比度：前景统一为纸面墨色，
+     背景保留可辨识的浅色块，避免彩色文字与彩底叠成低对比。 */
+  .notion-gray,
+  .notion-brown,
+  .notion-orange,
+  .notion-yellow,
+  .notion-green,
+  .notion-blue,
+  .notion-purple,
+  .notion-pink,
+  .notion-red {
+    color: var(--color-ink);
+  }
+
+  .notion-gray-background,
+  .notion-brown-background,
+  .notion-orange-background,
+  .notion-yellow-background,
+  .notion-green-background,
+  .notion-blue-background,
+  .notion-purple-background,
+  .notion-pink-background,
+  .notion-red-background {
+    background-color: var(--color-surface-sunken);
+    box-shadow: inset 0 0 0 1px var(--color-separator-strong);
+  }
+}
+
+@media screen and (prefers-color-scheme: dark) and (prefers-contrast: more) {
+  :root {
+    --color-ink-secondary: #e2d9cd;
+    --color-ink-tertiary: #cfc5b8;
+    --color-separator: #6c655c;
+    --color-separator-strong: #948b7f;
+    --color-link: #a9e0eb;
+    --color-link-hover: #d3f2f7;
+  }
+}
+
+/* 强制色模式：移除装饰背景，让系统颜色接管 */
+@media (forced-colors: active) {
+  body {
+    background-image: none;
+  }
+
+  :focus-visible {
+    outline-color: Highlight;
+  }
+
+  .site-header {
+    border-bottom-color: CanvasText;
+    background-color: Canvas;
+    backdrop-filter: none;
+  }
+
+  .site-brand__mark {
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+
+  .site-nav__link[aria-current="page"] {
+    border: 1px solid CanvasText;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .site-brand,
+  .site-nav__link,
+  .site-footer__name,
+  .site-footer__link,
+  .article-body a {
+    color: LinkText;
+  }
+
+  .state-button {
+    border-color: ButtonText;
+    background-color: ButtonFace;
+    color: ButtonText;
+  }
+
+  .state-button--primary {
+    border-color: Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .article-header,
+  .article-body h2,
+  .article-body hr,
+  .article-body blockquote,
+  .site-footer {
+    border-color: CanvasText;
+  }
+
+  .section-marker::before {
+    background-color: CanvasText;
+  }
+
+  .notion-code {
+    border-color: CanvasText;
+    background-color: Canvas;
+    color: CanvasText;
+  }
+
+  .skeleton-bar {
+    background-color: GrayText;
+  }
+
+  .article-body li::marker {
+    color: CanvasText;
+  }
+
+  .shiki,
+  .shiki span {
+    color: CanvasText !important;
+    background-color: Canvas !important;
+  }
+}
+
+/* 打印：去掉站点壳层与装饰，只保留阅读内容 */
+@media print {
+  :root {
+    color-scheme: light;
+    --color-canvas: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-raised: #ffffff;
+    --color-surface-sunken: #f3f1ed;
+    --color-ink: #111111;
+    --color-ink-secondary: #333333;
+    --color-ink-tertiary: #4a4a4a;
+    --color-separator: #b8b2a8;
+    --color-separator-strong: #88817a;
+    --color-link: #111111;
+    --color-link-hover: #111111;
+    --color-accent: #111111;
+    --color-accent-hover: #111111;
+    --color-accent-soft: #f1efeb;
+    --color-button-fg: #ffffff;
+    --color-code-inline: #111111;
+    --color-code-surface: #f3f1ed;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .site-header,
+  .site-footer,
+  .skip-link {
+    display: none !important;
+  }
+
+  .main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .article-body {
+    max-width: none;
+    font-size: 11pt;
+    line-height: 1.65;
+  }
+
+  .article-body a {
+    color: #000;
+    text-decoration: underline;
+  }
+
+  .article-body
+    :is(
+      .notion-gray,
+      .notion-brown,
+      .notion-orange,
+      .notion-yellow,
+      .notion-green,
+      .notion-blue,
+      .notion-purple,
+      .notion-pink,
+      .notion-red
+    ) {
+    color: #111;
+  }
+
+  .article-body
+    :is(
+      .notion-gray-background,
+      .notion-brown-background,
+      .notion-orange-background,
+      .notion-yellow-background,
+      .notion-green-background,
+      .notion-blue-background,
+      .notion-purple-background,
+      .notion-pink-background,
+      .notion-red-background
+    ) {
+    background-color: #f3f1ed !important;
+  }
+
+  /* 横向滚动容器在纸上没有滚动条，必须换行/缩放，不能只打印首屏。 */
+  .code-card,
+  .mermaid-canvas,
+  .scroll-thin {
+    overflow: visible !important;
+  }
+
+  .code-card pre,
+  .code-card code {
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere;
+  }
+
+  .article-body tr {
+    break-inside: avoid;
+  }
+
+  .article-body table {
+    table-layout: auto;
+    min-width: 0;
+  }
+
+  /* 打印时表格可以跨页，但别把一行拆成两页；表头由 thead 重复。 */
+  .article-body thead {
+    display: table-header-group;
+  }
+
+  .article-body :is(th, td) {
+    overflow-wrap: anywhere;
+  }
+
+  .signature {
+    display: none;
+  }
 }

@@ -1,16 +1,16 @@
-import type { ReactNode } from "react";
+import type {
+  BulletedListItemBlockObjectResponse,
+  NumberedListItemBlockObjectResponse,
+  TableRowBlockObjectResponse,
+} from "@notionhq/client/build/src/api-endpoints.js";
+import { Fragment, type ReactNode } from "react";
 import { Bookmark, LinkPreview } from "@/components/notion/blocks/bookmark";
 import { Callout } from "@/components/notion/blocks/callout";
 import { Code } from "@/components/notion/blocks/code";
 import { Column, ColumnList } from "@/components/notion/blocks/column";
 import { Embed } from "@/components/notion/blocks/embed";
 import { EquationBlock } from "@/components/notion/blocks/equation";
-import {
-  Heading,
-  type HeadingContent,
-  type HeadingLevel,
-  headingId,
-} from "@/components/notion/blocks/heading";
+import { Heading } from "@/components/notion/blocks/heading";
 import { BulletList, NumberList } from "@/components/notion/blocks/list";
 import { Audio, FileLike, Img, Video } from "@/components/notion/blocks/media";
 import {
@@ -22,7 +22,6 @@ import {
   MeetingNotes,
   SyncedBlock,
   Tab,
-  TableOfContents,
   Template,
 } from "@/components/notion/blocks/misc";
 import { Paragraph } from "@/components/notion/blocks/paragraph";
@@ -30,170 +29,99 @@ import { Quote } from "@/components/notion/blocks/quote";
 import { Table, TableRow } from "@/components/notion/blocks/table";
 import { ToDo } from "@/components/notion/blocks/to-do";
 import { Toggle } from "@/components/notion/blocks/toggle";
+import { buildOutline, type NotionOutline } from "@/components/notion/outline";
 import type { Block } from "@/types";
 
-export function NotionRenderer({ blocks }: { blocks: Block[] }) {
-  const ordered = assignOrders(blocks);
-  const headings = computeHeadings(blocks);
-  return (
-    <>
-      {ordered.map(({ block, order }) => (
-        <RendererWithChildren
-          key={block.id}
-          block={block}
-          order={order}
-          headings={headings}
-        />
-      ))}
-    </>
-  );
+export function NotionRenderer({
+  blocks,
+  outline,
+}: {
+  blocks: Block[];
+  /** 页面已算好时复用同一份锚点/层级，避免 TOC 与正文各算一套 */
+  outline?: NotionOutline;
+}) {
+  const resolved = outline ?? buildOutline(blocks);
+  return <>{renderBlocks(blocks, resolved.byBlock)}</>;
 }
 
-const NOTION_HEADING = /^heading_([1-4])$/;
-
-function notionHeadingLevel(block: Block): number | null {
-  const m = NOTION_HEADING.exec(block.type);
-  return m ? Number(m[1]) : null;
-}
-
-/** 每个标题块算好的渲染层级与已去重的锚点 id */
-interface HeadingInfo {
-  level: HeadingLevel;
-  id?: string;
-}
+type Headings = Map<string, { level: 2 | 3 | 4 | 5; id?: string }>;
 
 /**
- * 按整篇文档算标题层级与锚点，保证读屏大纲不跳级、同页不出重复 id。
+ * 统一入口：顶层与每层 children 都走同一套分组/递归。
  *
- * 层级规则：最浅的那一级落到 `h2`（页面标题是唯一的 `h1`），之后逐级 +1；
- * 同时兜一道「最多只比上一个标题深一级」，因此表中缺 heading_3 也不会出现
- * `h2 → h4` 这种跳级。
- *
- * 锚点去重：整篇共用一个 `used` 计数表，因为文档里未知根块属于哪个子树，
- * 只有一次性扫完才能保证全篇唯一。
+ * 相邻同类列表项合并成真正的 `<ul>/<ol>`；列表项自己的 children 再递归
+ * 渲染成嵌套列表。返回数组里的每个节点都带 key，避免 React 警告。
  */
-function computeHeadings(blocks: Block[]): Map<string, HeadingInfo> {
-  let shallowest = Number.POSITIVE_INFINITY;
-  const scan = (list: Block[]) => {
-    for (const block of list) {
-      const level = notionHeadingLevel(block);
-      if (level !== null && level < shallowest) shallowest = level;
-      if (block.has_children && block.children) scan(block.children);
-    }
-  };
-  scan(blocks);
-
-  const headings = new Map<string, HeadingInfo>();
-  if (!Number.isFinite(shallowest)) return headings;
-
-  const used = new Map<string, number>();
-  let previous = 1;
-  const assign = (list: Block[]) => {
-    for (const block of list) {
-      const level = notionHeadingLevel(block);
-      if (level !== null) {
-        const desired = Math.min(2 + (level - shallowest), 5);
-        const next = Math.max(2, Math.min(desired, previous + 1));
-        previous = next;
-        const content = headingContent(block);
-        headings.set(block.id, {
-          level: next as HeadingLevel,
-          id: content ? headingId(content, used) : undefined,
-        });
+function renderBlocks(blocks: Block[], headings: Headings): ReactNode[] {
+  const nodes: ReactNode[] = [];
+  let index = 0;
+  while (index < blocks.length) {
+    const block = blocks[index];
+    if (
+      block.type === "bulleted_list_item" ||
+      block.type === "numbered_list_item"
+    ) {
+      const type = block.type;
+      const run: Block[] = [];
+      while (index < blocks.length && blocks[index].type === type) {
+        run.push(blocks[index]);
+        index++;
       }
-      if (block.has_children && block.children) assign(block.children);
+      const first = run[0];
+      nodes.push(
+        <Fragment key={first?.id}>{renderListRun(run, headings)}</Fragment>,
+      );
+      continue;
     }
-  };
-  assign(blocks);
-  return headings;
-}
-
-/** 取标题块的富文本内容（四个层级共用一套 type guard） */
-function headingContent(block: Block): HeadingContent["rich_text"] | null {
-  switch (block.type) {
-    case "heading_1":
-      return block.heading_1.rich_text;
-    case "heading_2":
-      return block.heading_2.rich_text;
-    case "heading_3":
-      return block.heading_3.rich_text;
-    case "heading_4":
-      return block.heading_4.rich_text;
-    default:
-      return null;
+    nodes.push(
+      <Fragment key={block.id}>{renderBlockNode(block, headings)}</Fragment>,
+    );
+    index++;
   }
+  return nodes;
 }
 
-function assignOrders(blocks: Block[]): { block: Block; order: number }[] {
-  let order = 0;
-  return blocks.map((block) => {
-    if (block.type === "numbered_list_item") {
-      order++;
-    } else if (block.type.startsWith("heading_")) {
-      order = 0;
-    }
-    return { block, order };
-  });
-}
+function renderListRun(blocks: Block[], headings: Headings): ReactNode {
+  const first = blocks[0];
+  if (!first) return null;
+  const renderItemChildren = (item: Block) =>
+    item.has_children && item.children
+      ? renderBlocks(item.children, headings)
+      : undefined;
 
-function RendererWithChildren({
-  block,
-  order,
-  isHeaderRow,
-  headings,
-}: {
-  block: Block;
-  order: number;
-  isHeaderRow?: boolean;
-  headings: Map<string, HeadingInfo>;
-}) {
-  const children = block.has_children ? block.children : null;
-  const orderedChildren = assignOrders(children ?? []);
-  const isTable = block.type === "table" && block.has_children;
-  const hasColumnHeader = isTable && block.table.has_column_header;
-  const hasRowHeader = isTable && block.table.has_row_header;
-  const childNodes = orderedChildren.map(
-    ({ block: child, order: childOrder }, idx) => (
-      <RendererWithChildren
-        key={child.id}
-        block={child}
-        order={childOrder}
-        isHeaderRow={hasColumnHeader && idx === 0}
-        headings={headings}
+  if (first.type === "bulleted_list_item") {
+    return (
+      <BulletList
+        key={first.id}
+        items={blocks.map((item) => ({
+          block: item as BulletedListItemBlockObjectResponse,
+          children: renderItemChildren(item),
+        }))}
       />
-    ),
-  );
+    );
+  }
+  if (first.type !== "numbered_list_item") return null;
   return (
-    <RenderBlock
-      block={block}
-      order={order}
-      headings={headings}
-      isHeaderRow={isHeaderRow}
-      isRowHeaderColumn={hasRowHeader}
-    >
-      {childNodes}
-    </RenderBlock>
+    <NumberList
+      key={first.id}
+      items={blocks.map((item) => ({
+        block: item as NumberedListItemBlockObjectResponse,
+        children: renderItemChildren(item),
+      }))}
+      start={first.numbered_list_item.list_start_index}
+      format={first.numbered_list_item.list_format}
+    />
   );
 }
 
-function RenderBlock({
-  block,
-  order,
-  isHeaderRow,
-  isRowHeaderColumn,
-  headings,
-  children,
-}: {
-  block: Block;
-  order: number;
-  isHeaderRow?: boolean;
-  isRowHeaderColumn?: boolean;
-  headings: Map<string, HeadingInfo>;
-  children?: ReactNode;
-}) {
+function renderBlockNode(block: Block, headings: Headings): ReactNode {
   const heading = headings.get(block.id);
   const headingLevel = heading?.level ?? 2;
   const headingAnchor = heading?.id;
+  const children =
+    block.has_children && block.children
+      ? renderBlocks(block.children, headings)
+      : undefined;
   switch (block.type) {
     case "paragraph":
       return <Paragraph block={block}>{children}</Paragraph>;
@@ -238,13 +166,9 @@ function RenderBlock({
         </Heading>
       );
     case "bulleted_list_item":
-      return <BulletList block={block}>{children}</BulletList>;
     case "numbered_list_item":
-      return (
-        <NumberList block={block} order={order}>
-          {children}
-        </NumberList>
-      );
+      // 列表已在 renderBlocks 中合并渲染；这里只防御直接调用。
+      return null;
     case "to_do":
       return <ToDo block={block} />;
     case "toggle":
@@ -261,16 +185,33 @@ function RenderBlock({
       return <ColumnList ratios={columnRatios(block)}>{children}</ColumnList>;
     case "column":
       return <Column block={block}>{children}</Column>;
-    case "table":
-      return <Table>{children}</Table>;
-    case "table_row":
+    case "table": {
+      const rows = block.has_children && block.children ? block.children : [];
+      const hasColumnHeader = block.table.has_column_header && rows.length > 0;
       return (
-        <TableRow
-          block={block}
-          isHeaderRow={isHeaderRow}
-          isRowHeaderColumn={isRowHeaderColumn}
-        />
+        <Table
+          header={
+            hasColumnHeader ? (
+              <TableRow
+                block={rows[0] as TableRowBlockObjectResponse}
+                isHeaderRow
+                isRowHeaderColumn={block.table.has_row_header}
+              />
+            ) : undefined
+          }
+        >
+          {rows.slice(hasColumnHeader ? 1 : 0).map((row) => (
+            <TableRow
+              block={row as TableRowBlockObjectResponse}
+              isRowHeaderColumn={block.table.has_row_header}
+              key={row.id}
+            />
+          ))}
+        </Table>
       );
+    }
+    case "table_row":
+      return <TableRow block={block} />;
     case "code":
       return <Code block={block} />;
     case "image":
@@ -292,7 +233,8 @@ function RenderBlock({
     case "breadcrumb":
       return <Breadcrumb />;
     case "table_of_contents":
-      return <TableOfContents />;
+      // 页面顶部/右侧已有基于全文大纲的目录，跳过 Notion 的重复块。
+      return null;
     case "child_page":
       return <ChildPage title={block.child_page.title} />;
     case "child_database":

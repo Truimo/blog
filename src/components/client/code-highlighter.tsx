@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { clsxm } from "@/lib/utils";
 
 /**
- * Lazily highlights code with Shiki on the client. Renders a plain fallback
- * first so the page works without JavaScript or before hydration.
+ * 先在服务端输出可读的纯文本代码，再在客户端按需加载 Shiki 着色。
+ * 复制按钮不依赖高亮是否成功；失败时仍可复制原始文本。
  */
 export function CodeHighlighter({
   lang,
@@ -13,13 +14,15 @@ export function CodeHighlighter({
   lang?: string;
   text: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [message, setMessage] = useState("");
+  const [html, setHtml] = useState<string | null>(null);
   const language = (lang ?? "text").toUpperCase();
 
   useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
     let cancelled = false;
+    setHtml(null);
 
     (async () => {
       try {
@@ -51,40 +54,25 @@ export function CodeHighlighter({
           lang: language,
           themes: { light: "github-light", dark: "github-dark" },
           /*
-           * github-light 的注释/关键字/变量/标签色压在代码卡片底上不到 4.5:1，
-           * github-dark 的注释色也是（同一个 #6a737d 两边共用，深色下只有 3.04）。
-           * 只替换这几个不达标的色值，其余完整沿用主题。
-           *
-           * 两个必须记住的细节（实测）：键要用小写（Shiki 内部按小写查找），
-           * 而且必须按主题名分组——写成平铺的单个 map 虽然不报错，但只有一个主题会生效。
+           * 只修正主题里压在代码卡片底上对比度不足的几个颜色：
+           * 注释、关键字、变量与标签。其余颜色沿用 GitHub 主题。
            */
           colorReplacements: {
             "github-light": {
-              "#6a737d": "#57606a", // 注释 4.22 → 5.41
-              "#d73a49": "#c03444", // 关键字 4.01 → 4.66
-              "#e36209": "#a24308", // 变量 3.06 → 5.32
-              "#22863a": "#19722f", // 标签 4.05 → 5.10
+              "#6a737d": "#57606a",
+              "#d73a49": "#c03444",
+              "#e36209": "#a24308",
+              "#22863a": "#19722f",
             },
             "github-dark": {
-              "#6a737d": "#8b949e", // 注释 3.40 → 5.32
+              "#6a737d": "#8b949e",
             },
           },
         });
 
-        const target = node.querySelector("pre");
-        if (target && !cancelled) {
-          // Shiki 生成的 pre 不带焦点语义，替换后补回
-          const wrapper = document.createElement("div");
-          wrapper.innerHTML = html;
-          const next = wrapper.querySelector("pre");
-          if (next) {
-            next.tabIndex = 0;
-            next.setAttribute("aria-label", "代码块，可用方向键横向滚动");
-          }
-          target.replaceWith(...wrapper.childNodes);
-        }
+        if (!cancelled) setHtml(html);
       } catch {
-        // Keep the plain fallback markup.
+        // 保留原始纯文本回退。
       }
     })();
 
@@ -93,30 +81,86 @@ export function CodeHighlighter({
     };
   }, [lang, text]);
 
+  useEffect(() => {
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, []);
+
+  const copy = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        fallbackCopy(text);
+      }
+      setCopied(true);
+      setMessage("代码已复制到剪贴板");
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => {
+        setCopied(false);
+        setMessage("");
+      }, 2000);
+    } catch {
+      setCopied(false);
+      setMessage("复制失败，请手动选择代码复制");
+    }
+  };
+
   return (
-    <div className="code-card">
-      <div className="language-tip">
-        <span aria-hidden="true">{language}</span>
-      </div>
-      <div
-        ref={ref}
-        className="scroll-thin overflow-auto"
+    <figure className="code-card my-6">
+      <figcaption className="mb-3 flex items-center justify-between gap-4 border-separator/70 border-b pb-3 font-sans text-[0.6875rem] text-ink-secondary">
+        <span className="min-w-0 flex-1 font-medium tracking-[0.12em]">
+          {language}
+        </span>
+        <button
+          type="button"
+          onClick={copy}
+          className={clsxm(
+            "inline-flex min-h-11 min-w-16 items-center justify-center rounded-md border px-3 text-caption transition-colors",
+            copied
+              ? "border-link/60 text-link"
+              : "border-separator text-ink-secondary hover:border-link hover:text-link-hover",
+          )}
+          aria-label={copied ? "代码已复制，再次复制" : "复制代码"}
+        >
+          {copied ? "已复制" : "复制"}
+        </button>
+      </figcaption>
+      <section
+        className="scroll-thin overflow-auto focus-visible:rounded-sm"
+        aria-label={`${language} 代码块，可用方向键横向滚动`}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: 可滚动代码块需要键盘访问
+        tabIndex={0}
         style={{ scrollbarGutter: "stable" }}
       >
-        {/*
-          保留 tabindex：代码块是可横向滚动的区域，键盘用户必须能聚焦后用方向键滚动；
-          biome 规则默认把 pre 归为非交互元素，这里是经裁定的例外。
-        */}
-        {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: pre 无隐式角色，aria-label 为其提供可访问名 */}
-        <pre
-          className="shiki"
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: 可滚动代码块需要键盘横向滚动
-          tabIndex={0}
-          aria-label="代码块，可用方向键横向滚动"
-        >
-          <code>{text}</code>
-        </pre>
-      </div>
-    </div>
+        {html === null ? (
+          <pre className="shiki">
+            <code>{text}</code>
+          </pre>
+        ) : (
+          <div
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: shiki-generated markup
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        )}
+      </section>
+      <span className="sr-only" role="status" aria-live="polite">
+        {message}
+      </span>
+    </figure>
   );
+}
+
+function fallbackCopy(text: string) {
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  const ok = document.execCommand("copy");
+  textarea.remove();
+  if (!ok) throw new Error("copy failed");
 }

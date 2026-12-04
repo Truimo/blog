@@ -18,9 +18,19 @@ export function EquationBlock({
     html = block.equation.expression;
   }
   return (
-    <BlockWrapper>
-      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: katex-generated markup */}
-      <div dangerouslySetInnerHTML={{ __html: html }} />
+    <BlockWrapper className="my-5 py-3 text-center">
+      <section
+        className="scroll-thin overflow-x-auto"
+        aria-label="公式，可用方向键横向滚动"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: 可滚动公式需要键盘访问
+        tabIndex={0}
+      >
+        <div
+          className="min-w-max px-2"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: katex-generated markup
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      </section>
     </BlockWrapper>
   );
 }

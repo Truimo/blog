@@ -13,15 +13,17 @@ export function Paragraph({
 }) {
   if (block.type !== "paragraph") return null;
   return (
-    <InlineBlock color={block.paragraph.color}>
-      {block.paragraph.icon && (
-        <>
-          <Icon icon={block.paragraph.icon} />
-          <span>&nbsp;</span>
-        </>
-      )}
-      <RichText rich_text={block.paragraph.rich_text} />
-      {children}
-    </InlineBlock>
+    <>
+      <InlineBlock color={block.paragraph.color}>
+        {block.paragraph.icon && (
+          <>
+            <Icon icon={block.paragraph.icon} />
+            <span>&nbsp;</span>
+          </>
+        )}
+        <RichText rich_text={block.paragraph.rich_text} />
+      </InlineBlock>
+      {children && <div className="pl-5">{children}</div>}
+    </>
   );
 }

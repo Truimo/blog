@@ -2,30 +2,38 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { aboutLink } from "@/lib/site-info";
 
-const links = [{ href: "/friends", label: "友链", title: "Friends" }] as const;
+const pageLinks = [
+  { href: "/", label: "文章", title: "文章索引" },
+  { href: "/friends", label: "友链", title: "友情链接" },
+] as const;
 
-/**
- * 主导航链接。用 usePathname 标记当前页（aria-current），
- * 让键盘与读屏用户知道自己在哪里。
- */
-export function NavLinks() {
-  const pathname = usePathname();
+const utilityLinks = [
+  { href: "/feed", label: "RSS", title: "RSS 订阅", external: false },
+  {
+    href: aboutLink,
+    label: "关于",
+    title: "关于本站",
+    external: true,
+    optional: true,
+  },
+] as const;
 
+function NavItems({ activeHref }: { activeHref?: string }) {
   return (
-    <ul className="flex items-center gap-1 sm:gap-2">
-      {links.map((link) => {
-        const active = pathname === link.href;
+    <ul className="site-nav">
+      {pageLinks.map((link) => {
+        const active =
+          activeHref !== undefined &&
+          (link.href === "/"
+            ? activeHref === "/"
+            : activeHref.startsWith(link.href));
         return (
           <li key={link.href}>
             <Link
-              className={
-                active
-                  ? "inline-flex min-h-11 items-center rounded-full px-3 text-link text-callout"
-                  : "inline-flex min-h-11 items-center rounded-full px-3 text-callout text-ink-secondary transition-colors hover:text-link-hover"
-              }
+              className="site-nav__link"
               href={link.href}
-              title={link.title}
               aria-current={active ? "page" : undefined}
             >
               {link.label}
@@ -33,17 +41,58 @@ export function NavLinks() {
           </li>
         );
       })}
-      <li>
-        <a
-          className="inline-flex min-h-11 items-center rounded-full px-3 text-callout text-ink-secondary transition-colors hover:text-link-hover"
-          href="https://www.truimo.com/about"
-          title="About"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          关于
-        </a>
-      </li>
+      {utilityLinks.map((link) =>
+        link.external ? (
+          <li
+            className={
+              "optional" in link && link.optional
+                ? "site-nav__item--optional"
+                : undefined
+            }
+            key={link.href}
+          >
+            <a
+              className="site-nav__link"
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-external="true"
+            >
+              {link.label}
+              <span className="sr-only">（在新标签页打开）</span>
+            </a>
+          </li>
+        ) : (
+          <li key={link.href}>
+            <a
+              className="site-nav__link"
+              href={link.href}
+              type="application/rss+xml"
+            >
+              {link.label}
+            </a>
+          </li>
+        ),
+      )}
     </ul>
   );
+}
+
+/**
+ * 不读取 pathname 的完整导航。
+ * 静态壳在未知动态段下等待 pathname 时，用它保证品牌头与四个入口仍完整可见。
+ */
+export function StaticNavLinks() {
+  return <NavItems />;
+}
+
+/**
+ * 主导航：文章 / 友链 / RSS / 关于。
+ * 仅因为需要 usePathname 标记 aria-current，才保留 Client Component；
+ * 其余链接都是原生文档导航，不引入额外交互。
+ */
+export function NavLinks() {
+  const pathname = usePathname();
+
+  return <NavItems activeHref={pathname} />;
 }

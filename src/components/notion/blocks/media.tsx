@@ -28,16 +28,24 @@ export function Img({ block }: { block: ImageBlockObjectResponse }) {
   return (
     <BlockWrapper className="my-5">
       <figure className="mx-auto w-fit max-w-full">
-        {/* biome-ignore lint/performance/noImgElement: remote Notion images without dimensions */}
-        <img
-          src={url}
-          alt={alt}
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          className="block w-fit max-w-full rounded-xl object-cover"
-        />
+        {/*
+         * Notion API 不返回图片尺寸，不能安全写 width/height。
+         * 只给容器一个宽度上限，不锁宽高比：加载前高度可能略动，
+         * 但不会把竖图裁成横幅，也不会给每张图强塞一条空横幅。
+         */}
+        <span className="block min-h-8 min-w-8 max-w-full overflow-hidden rounded-lg bg-separator/10">
+          {/* biome-ignore lint/performance/noImgElement: remote Notion images without dimensions */}
+          <img
+            src={url}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="mx-auto block h-auto max-h-[80vh] w-auto max-w-full object-contain"
+          />
+        </span>
         {img.caption.length > 0 && (
-          <figcaption className="mt-2 break-words text-caption text-ink-secondary">
+          <figcaption className="mx-auto mt-2.5 max-w-[38rem] break-words text-center text-caption text-ink-secondary leading-5">
             <RichText rich_text={img.caption} />
           </figcaption>
         )}
@@ -54,11 +62,16 @@ export function Video({ block }: { block: VideoBlockObjectResponse }) {
       : `/api/notion/video/${block.id}`;
   return (
     <BlockWrapper className="my-5">
-      <div className="mx-auto w-fit max-w-full">
+      <figure className="mx-auto w-fit max-w-full">
         {/* biome-ignore lint/a11y/useMediaCaption: Notion videos have no caption tracks */}
-        <video src={url} controls className="max-w-full rounded-xl" />
+        <video
+          src={url}
+          controls
+          preload="metadata"
+          className="max-w-full rounded-lg bg-black/5"
+        />
         <Caption caption={video.caption} />
-      </div>
+      </figure>
     </BlockWrapper>
   );
 }
@@ -71,18 +84,19 @@ export function Audio({ block }: { block: AudioBlockObjectResponse }) {
       : `/api/notion/audio/${block.id}`;
   return (
     <BlockWrapper className="my-5">
-      {/* biome-ignore lint/a11y/useMediaCaption: Notion audio has no caption tracks */}
-      <audio src={url} controls className="w-full" />
-      <Caption caption={audio.caption} />
+      <div className="rounded-lg border border-separator bg-surface px-3.5 py-3">
+        {/* biome-ignore lint/a11y/useMediaCaption: Notion audio has no caption tracks */}
+        <audio src={url} controls preload="metadata" className="w-full" />
+        <Caption caption={audio.caption} />
+      </div>
     </BlockWrapper>
   );
 }
 
 /**
  * Renders file / pdf blocks as a plain download link. Notion's signed file
- * URLs expire (~1h), so internal files proxy through the audio API route
- * which re-resolves the block on demand. PDFs additionally link inline
- * for direct viewing.
+ * URLs expire (~1h), so internal files proxy through the file API route,
+ * which re-resolves the block on demand.
  */
 export function FileLike({
   block,
@@ -102,17 +116,18 @@ export function FileLike({
   const url =
     content.type === "external"
       ? content.external.url
-      : `/api/notion/audio/${block.id}`;
+      : `/api/notion/file/${block.id}`;
   return (
     <BlockWrapper className="my-5">
       <a
         href={url}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-separator px-4 text-callout text-ink transition-colors hover:border-link hover:text-link-hover"
+        className="inline-flex min-h-11 items-center gap-2 rounded-md border border-separator px-4 text-callout text-ink transition-colors hover:border-link hover:text-link-hover"
       >
         <span aria-hidden="true">{kind === "pdf" ? "📄" : "📎"}</span>
         <span className="break-all">{name}</span>
+        <span className="sr-only">（在新标签页打开）</span>
       </a>
       <Caption caption={content.caption} />
     </BlockWrapper>

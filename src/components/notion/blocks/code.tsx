@@ -9,14 +9,14 @@ export function Code({ block }: { block: CodeBlockObjectResponse }) {
 
   if (block.code.language === "mermaid") {
     return (
-      <BlockWrapper>
+      <BlockWrapper className="py-0">
         <Mermaid code={text} />
       </BlockWrapper>
     );
   }
 
   return (
-    <BlockWrapper>
+    <BlockWrapper className="py-0">
       <CodeHighlighter lang={block.code.language} text={text} />
       {block.code.caption.length > 0 && (
         <InlineBlock className="mt-1.5 text-caption text-ink-secondary">

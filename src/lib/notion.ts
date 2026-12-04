@@ -287,7 +287,8 @@ export const getBlockObject = async (
   blockId: string,
 ): Promise<GetBlockResponse> => {
   "use cache";
-  cacheLife("hours");
+  // Notion 的文件 URL 会过期；文件代理必须在签名失效前重新取块。
+  cacheLife("minutes");
 
   return notion.blocks.retrieve({ block_id: blockId });
 };
