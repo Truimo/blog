@@ -5,16 +5,15 @@ import { usePathname } from "next/navigation";
 import { aboutLink } from "@/lib/site-info";
 
 const pageLinks = [
-  { href: "/", label: "文章", title: "文章索引" },
-  { href: "/friends", label: "友链", title: "友情链接" },
+  { href: "/", label: "文章" },
+  { href: "/friends", label: "友链" },
 ] as const;
 
 const utilityLinks = [
-  { href: "/feed", label: "RSS", title: "RSS 订阅", external: false },
+  { href: "/feed", label: "RSS", external: false },
   {
     href: aboutLink,
     label: "关于",
-    title: "关于本站",
     external: true,
     optional: true,
   },

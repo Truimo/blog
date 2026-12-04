@@ -49,7 +49,7 @@ export const Footer = () => {
           </p>
         </div>
 
-        <div>
+        <div className="sm:text-right">
           <nav aria-label="页脚导航">
             <ul className="site-footer__nav">
               <li>
@@ -80,7 +80,7 @@ export const Footer = () => {
               </li>
             </ul>
           </nav>
-          <p className="site-footer__tech">
+          <p className="site-footer__tech mt-3">
             由 Next.js、Notion 与 Tailwind CSS 驱动 ·{" "}
             <a
               className={linkClass}

@@ -5,12 +5,12 @@
  * 出现亮度、圆角与尺寸都不一致的空白块。这里用一个可预测的
  * 40px 字符标记，既保留名单的辨识度，也不把第三方请求带进阅读页。
  */
-export function FriendAvatar({ src, name }: { src: string; name: string }) {
+export function FriendAvatar({ name }: { name: string }) {
   return (
     <span
-      className="flex size-10 shrink-0 items-center justify-center rounded-[2px] bg-surface-sunken font-mono font-semibold text-ink-secondary text-[0.75rem] tracking-[0.03em] ring-1 ring-separator"
+      className="flex size-11 shrink-0 items-center justify-center rounded-[0.75rem] bg-surface-sunken font-mono font-semibold text-[0.75rem] text-ink-secondary tracking-[0.03em] ring-1 ring-separator"
       aria-hidden="true"
-      title={src ? undefined : name}
+      title={name}
     >
       {initials(name)}
     </span>

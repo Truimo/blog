@@ -1,7 +1,7 @@
 import type { Friend } from "@/types";
 
 export const icp: string = "湘ICP备2020021033号-1";
-export const blogName: string = "浅小沫的博客";
+export const blogName: string = "浅小沫";
 export const blogTitle: string = "浅小沫的博客";
 export const blogKeywords: string[] = [
   "浅小沫的博客",

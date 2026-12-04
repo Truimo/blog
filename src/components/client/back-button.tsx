@@ -23,7 +23,7 @@ export function BackButton({ label }: { label: string }) {
     <Link
       href="/"
       onClick={onClick}
-      className="inline-flex min-h-11 items-center text-caption text-ink-secondary underline decoration-separator-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
+      className="inline-flex min-h-9 items-center rounded-[0.5rem] px-2.5 text-caption text-ink-secondary transition-colors hover:bg-surface hover:text-ink"
     >
       {label}
     </Link>

@@ -9,11 +9,11 @@ export function Embed({ block }: { block: EmbedBlockObjectResponse }) {
         href={block.embed.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-14 items-center gap-3 border border-separator px-4 py-3 text-callout transition-colors hover:border-ink hover:text-ink"
+        className="flex min-h-14 items-center gap-3 rounded-[0.75rem] border border-separator bg-surface-raised px-4 py-3 text-callout transition-colors hover:border-separator-strong hover:text-ink"
       >
         <span
           aria-hidden="true"
-          className="grid size-8 shrink-0 place-items-center rounded-[2px] bg-surface text-caption text-ink-secondary"
+          className="grid size-8 shrink-0 place-items-center rounded-[0.5rem] bg-surface text-caption text-ink-secondary"
         >
           ↗
         </span>

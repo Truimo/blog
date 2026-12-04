@@ -11,7 +11,7 @@ export function Table({
 }) {
   return (
     <section
-      className="scroll-thin my-6 overflow-x-auto border border-separator"
+      className="scroll-thin my-6 overflow-x-auto rounded-[0.75rem] border border-separator"
       aria-label="文章表格，可用方向键横向滚动"
       // biome-ignore lint/a11y/noNoninteractiveTabindex: 可横向滚动的表格需要键盘访问
       tabIndex={0}

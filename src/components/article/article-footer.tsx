@@ -14,18 +14,18 @@ export function ArticleFooter({
 }) {
   return (
     <footer className={clsxm(ARTICLE_COLUMN_CLASS, "mt-16 print:mt-8")}>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-separator pt-4 print:hidden">
+      <div className="flex flex-wrap items-center gap-3 rounded-[0.875rem] border border-separator bg-surface-raised px-4 py-3 print:hidden">
         <BackButton label="← 返回首页" />
         <CopyLinkButton link={link} label="复制本文链接" />
         <a
-          className="ml-auto text-caption text-ink-secondary underline decoration-separator-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
+          className="ml-auto inline-flex min-h-9 items-center rounded-[0.5rem] px-3 text-caption text-ink-secondary transition-colors hover:bg-surface hover:text-ink"
           href="#post-title"
         >
           回到顶部 ↑
         </a>
       </div>
 
-      <div className="mt-10 flow-root text-caption text-ink-tertiary leading-6">
+      <div className="mt-12 flow-root text-caption text-ink-tertiary leading-6">
         <div className="signature print:hidden">
           <Signature />
         </div>

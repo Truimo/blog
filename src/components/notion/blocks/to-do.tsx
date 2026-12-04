@@ -8,7 +8,7 @@ export function ToDo({ block }: { block: ToDoBlockObjectResponse }) {
   return (
     <div
       className={clsxm(
-        "flex items-start gap-3 py-1.5 leading-[1.8]",
+        "flex items-start gap-3 rounded-[0.5rem] px-3 py-2 leading-[1.7] transition-colors hover:bg-surface",
         checked && "text-ink-secondary line-through",
         colorClass(block.to_do.color),
       )}
@@ -16,9 +16,9 @@ export function ToDo({ block }: { block: ToDoBlockObjectResponse }) {
       <span
         aria-hidden="true"
         className={clsxm(
-          "mt-[0.38em] inline-flex size-4 shrink-0 items-center justify-center rounded-[1px] border text-[0.625rem] leading-none",
+          "mt-[0.28em] inline-flex size-[1.05rem] shrink-0 items-center justify-center rounded-[0.3rem] border text-[0.625rem] leading-none",
           checked
-            ? "border-ink bg-ink text-canvas"
+            ? "border-accent bg-accent text-button-fg"
             : "border-separator-strong bg-transparent",
         )}
       >

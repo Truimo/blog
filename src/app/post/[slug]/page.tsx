@@ -107,7 +107,7 @@ async function PostContent({
         <article className="min-w-0" aria-labelledby="post-title">
           <ArticleHeader post={post} minutes={minutes} />
           <ArticleTocMobile items={outline.toc} />
-          <div className="article-body mt-9">
+          <div className="article-body mt-12">
             <NotionRenderer blocks={blocks} outline={outline} />
           </div>
           <ArticleFooter title={post.title} link={canonical} />

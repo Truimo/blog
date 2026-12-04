@@ -10,23 +10,23 @@ export function ArticleToc({ items }: { items: TocItem[] }) {
 
   return (
     <nav
-      className="sticky top-[calc(var(--header-h)+2rem)] print:hidden"
+      className="sticky top-[calc(var(--header-h)+2.5rem)] print:hidden"
       aria-labelledby="article-toc-label"
     >
       <p
-        className="font-mono text-[0.6875rem] text-ink-tertiary uppercase tracking-[0.14em]"
+        className="font-mono text-[0.6875rem] font-medium text-ink-tertiary uppercase tracking-[0.12em]"
         id="article-toc-label"
       >
-        Contents
+        目录
       </p>
-      <ol className="mt-3 space-y-px">
+      <ol className="mt-3 space-y-0.5 border-l border-separator pl-3">
         {items.map((item) => (
           <li key={item.id}>
             <a
               className={clsxm(
-                "block py-1.5 text-[0.8125rem] text-ink-secondary leading-5 transition-colors",
+                "-ml-3 block border-l-2 border-transparent py-1 pl-3 text-[0.8125rem] text-ink-secondary leading-5 transition-colors",
                 "hover:text-ink focus-visible:text-ink",
-                item.level === 3 ? "pl-3" : "pl-0",
+                item.level === 3 ? "pl-6" : "pl-3",
               )}
               href={`#${item.id}`}
             >
@@ -47,8 +47,8 @@ export function ArticleTocMobile({ items }: { items: TocItem[] }) {
   if (items.length === 0) return null;
 
   return (
-    <details className="group/toc mt-7 border-y border-separator xl:hidden print:hidden">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 text-caption text-ink-secondary marker:content-none">
+    <details className="group/toc mt-8 rounded-[0.75rem] bg-surface px-4 xl:hidden print:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 text-caption text-ink-secondary marker:content-none">
         <span>本文目录</span>
         <span className="flex items-center gap-2 font-mono text-[0.6875rem] text-ink-tertiary tabular-nums">
           {items.length} 节

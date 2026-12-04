@@ -53,7 +53,7 @@ export function BookmarkCard({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="grid min-h-14 grid-cols-[minmax(0,1fr)_3rem] border border-separator bg-surface no-underline transition-colors hover:border-ink"
+      className="grid min-h-14 grid-cols-[minmax(0,1fr)_3rem] overflow-hidden rounded-[0.75rem] border border-separator bg-surface-raised no-underline transition-colors hover:border-separator-strong"
     >
       <div className="min-w-0 px-4 py-3.5 text-left">
         <p className="overflow-hidden text-ellipsis whitespace-nowrap font-medium text-[0.875rem] text-ink leading-5">

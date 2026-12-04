@@ -56,30 +56,30 @@ export async function PostIndex({
     <>
       {degraded && (
         <p
-          className="border-accent border-l-2 py-1 pl-3 text-callout text-ink-secondary"
+          className="mt-6 rounded-[0.75rem] bg-accent-soft px-4 py-3 text-callout text-ink-secondary"
           role="status"
         >
           这一页的地址已经失效，已经从最新一篇重新开始。
         </p>
       )}
 
-      <div className="mt-2">
+      <div className="mt-6 space-y-10">
         {groups.map(([year, posts], groupIndex) => {
           const headingId = `year-${year}`;
 
           return (
             <section
               aria-labelledby={headingId}
-              className="grid gap-x-8 border-b border-separator py-7 first:pt-6 last:border-b-0 md:grid-cols-[7rem_minmax(0,1fr)_auto]"
+              className="grid gap-5 md:grid-cols-[4.5rem_minmax(0,1fr)] md:gap-x-10"
               key={year}
             >
               <h3
-                className="mb-5 font-mono text-[0.75rem] font-medium text-ink-secondary tabular-nums tracking-[0.08em] md:mb-0 md:pt-1"
+                className="font-mono text-[0.6875rem] font-medium text-ink-tertiary tabular-nums tracking-[0.12em] md:pt-2"
                 id={headingId}
               >
                 {year}
               </h3>
-              <ol className="min-w-0">
+              <ol className="min-w-0 space-y-3">
                 {posts.map((post, index) => (
                   <PostEntry
                     featured={isLatestPage && groupIndex === 0 && index === 0}
@@ -145,73 +145,75 @@ function groupByYear(posts: PostMeta[]): [string, PostMeta[]][] {
 function PostEntry({ post, featured }: { post: PostMeta; featured: boolean }) {
   const dateLabel =
     formatDate(post.date, "YYYY [年] M [月] D [日]") || "未注明日期";
-  const dayLabel = formatDate(post.date, "MM.DD") || "—";
-  const meta = [
-    ...(post.category.name ? [post.category.name] : []),
-    ...post.tags.map((tag) => tag.name),
-  ];
+  const dayLabel = formatDate(post.date, "MM 月 DD 日") || "—";
+  const meta = [...(post.category.name ? [post.category.name] : [])];
 
   return (
-    <li className="group relative first:mt-0 [&+&]:mt-8">
-      <article className="grid gap-3 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-x-5">
-        <time
-          className="pt-0.5 font-mono text-caption text-ink-tertiary tabular-nums tracking-[0.02em] sm:pt-1"
-          dateTime={post.date || undefined}
-        >
-          {dayLabel}
+    <li className="group relative">
+      <article
+        className={
+          featured
+            ? "rounded-[0.875rem] border border-separator bg-surface-raised p-6 shadow-[0_1px_2px_rgb(24_24_23_/_4%),_0_8px_24px_rgb(24_24_23_/_4%)] transition-[border-color,box-shadow,transform] duration-200 sm:p-8"
+            : "rounded-[0.75rem] px-4 py-4 transition-colors duration-150 hover:bg-surface sm:px-5 sm:py-5"
+        }
+      >
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[0.75rem] text-ink-tertiary">
+          <time dateTime={post.date || undefined}>{dayLabel}</time>
+          <span aria-hidden="true" className="text-separator-strong">
+            /
+          </span>
+          <span>{featured ? "置顶" : "文章"}</span>
           <span className="sr-only">（{dateLabel}）</span>
-        </time>
-
-        <div className="min-w-0">
-          <h4
-            className={
-              featured
-                ? "max-w-[46rem] text-balance font-semibold text-ink text-[1.75rem] leading-[1.22] tracking-[-0.03em]"
-                : "max-w-[46rem] text-balance font-semibold text-ink text-[1.25rem] leading-[1.4] tracking-[-0.015em]"
-            }
-          >
-            <Link
-              className="transition-colors after:absolute after:inset-0 after:content-[''] group-focus-within:text-link-hover group-hover:text-link-hover"
-              href={`/post/${post.slug}`}
-            >
-              {post.title}
-            </Link>
-            {featured && (
-              <span className="ml-2 inline-flex translate-y-[-0.12em] items-center gap-1.5 align-middle font-mono font-medium text-label text-accent tracking-[0.08em]">
-                <span aria-hidden="true" className="size-1 bg-accent" />
-                最新
-              </span>
-            )}
-          </h4>
-
-          {post.excerpt && (
-            <p
-              className={
-                featured
-                  ? "mt-3 max-w-[42rem] line-clamp-3 text-callout text-ink-secondary leading-[1.7]"
-                  : "mt-1.5 max-w-[42rem] line-clamp-1 text-[0.875rem] text-ink-secondary leading-[1.65]"
-              }
-            >
-              {post.excerpt}
-            </p>
-          )}
-
           {meta.length > 0 && (
-            <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.75rem] text-ink-tertiary leading-5">
-              {post.category.name && <span>{post.category.name}</span>}
-              {post.category.name && post.tags.length > 0 && (
-                <span aria-hidden="true" className="text-separator-strong">
-                  /
-                </span>
-              )}
-              {post.tags.length > 0 && (
-                <span className="min-w-0 truncate">
-                  {post.tags.map((tag) => tag.name).join(" · ")}
-                </span>
-              )}
-            </p>
+            <>
+              <span aria-hidden="true" className="text-separator-strong">
+                /
+              </span>
+              <span className="min-w-0 truncate">
+                {meta.map((item) => item).join(" · ")}
+              </span>
+            </>
           )}
         </div>
+
+        <h4
+          className={
+            featured
+              ? "mt-3 max-w-[44rem] text-balance font-semibold text-[1.625rem] text-ink leading-[1.25] tracking-[-0.035em] sm:text-[1.875rem]"
+              : "mt-2 max-w-[46rem] text-balance font-semibold text-[1.125rem] text-ink leading-[1.45] tracking-[-0.02em]"
+          }
+        >
+          <Link
+            className="transition-colors after:absolute after:inset-0 after:content-[''] group-focus-within:text-link-hover group-hover:text-link-hover"
+            href={`/post/${post.slug}`}
+          >
+            {post.title}
+          </Link>
+        </h4>
+
+        {post.excerpt && (
+          <p
+            className={
+              featured
+                ? "mt-3 max-w-[42rem] text-pretty text-[0.9375rem] text-ink-secondary leading-[1.75] line-clamp-3"
+                : "mt-1.5 max-w-[42rem] text-pretty text-[0.875rem] text-ink-secondary leading-[1.65] line-clamp-1"
+            }
+          >
+            {post.excerpt}
+          </p>
+        )}
+
+        {featured && (
+          <span className="mt-5 inline-flex items-center gap-1.5 font-mono text-[0.6875rem] font-medium text-accent">
+            阅读全文
+            <span
+              aria-hidden="true"
+              className="transition-transform group-hover:translate-x-0.5"
+            >
+              →
+            </span>
+          </span>
+        )}
       </article>
     </li>
   );
@@ -229,7 +231,7 @@ function Pagination({
   trail: string[];
 }) {
   const linkClass =
-    "inline-flex min-h-11 items-center text-caption text-ink-secondary underline decoration-separator-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-ink";
+    "inline-flex min-h-10 items-center rounded-[0.5rem] border border-separator bg-surface-raised px-4 text-caption font-medium text-ink-secondary transition-colors hover:border-separator-strong hover:text-ink";
 
   // 完整链条：来路（trail）+ 本页游标。第 1 页链条为空。
   const chain = currentCursor ? [...trail, currentCursor] : trail;
@@ -240,12 +242,12 @@ function Pagination({
   const nextHref = nextCursor ? buildHref([...chain, nextCursor]) : null;
 
   return (
-    <div className="mt-8 border-t border-separator pt-5">
+    <div className="mt-12">
       {!hasMore && (
-        <p className="mb-4 text-caption text-ink-secondary">
+        <p className="mb-4 text-center text-caption text-ink-secondary">
           已经读到最早一篇。可以再去
           <Link
-            className="mx-1 text-ink underline decoration-separator-strong underline-offset-4 hover:decoration-ink"
+            className="mx-1 text-ink underline decoration-separator-strong underline-offset-4 transition-colors hover:text-link-hover"
             href="/friends"
           >
             朋友们的博客
@@ -278,12 +280,12 @@ function Pagination({
 
 function EmptyState() {
   return (
-    <div className="border-b border-separator py-16">
-      <p className="font-semibold text-ink text-title-3">文章还在路上</p>
-      <p className="mt-2 max-w-md text-callout text-ink-secondary">
+    <div className="mt-6 rounded-[0.875rem] border border-separator bg-surface-raised px-6 py-14 text-center">
+      <p className="font-semibold text-[1.125rem] text-ink">文章还在路上</p>
+      <p className="mx-auto mt-2 max-w-md text-callout text-ink-secondary">
         这里暂时没有可读的内容。可以先去
         <Link
-          className="mx-1 text-ink underline decoration-separator-strong underline-offset-4 hover:decoration-ink"
+          className="mx-1 text-ink underline decoration-separator-strong underline-offset-4 transition-colors hover:text-link-hover"
           href="/friends"
         >
           朋友们的博客
@@ -303,30 +305,31 @@ export function PostIndexSkeleton() {
     <output
       aria-busy="true"
       aria-live="polite"
-      className="mt-2 block motion-safe:animate-pulse"
+      className="mt-6 block motion-safe:animate-pulse"
     >
       <span className="sr-only">正在加载文章列表</span>
-      <div className="border-b border-separator py-7 md:grid md:grid-cols-[7rem_minmax(0,1fr)_auto] md:gap-x-8">
-        <div className="mb-5 h-3 w-10 bg-skeleton md:mb-0 md:mt-1" />
-        <ul className="space-y-7">
+      <div className="grid gap-5 md:grid-cols-[4.5rem_minmax(0,1fr)] md:gap-x-10">
+        <div className="skeleton-bar mt-2 h-3 w-10" />
+        <ul className="space-y-3">
           {SKELETON_ROWS.map((key, index) => (
             <li
               key={key}
-              className="grid gap-3 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-x-5"
+              className={
+                index === 0
+                  ? "rounded-[0.875rem] border border-separator bg-surface-raised p-6 sm:p-8"
+                  : "rounded-[0.75rem] px-4 py-4 sm:px-5 sm:py-5"
+              }
             >
-              <div className="skeleton-bar mt-1 h-3 w-12" />
-              <div>
-                <div
-                  className={
-                    index === 0
-                      ? "skeleton-bar h-7 w-3/4"
-                      : "skeleton-bar h-5 w-2/3"
-                  }
-                />
-                <div className="skeleton-bar mt-3 h-3 w-full max-w-[42rem]" />
-                <div className="skeleton-bar mt-2 h-3 w-4/5 max-w-[38rem]" />
-                <div className="skeleton-bar mt-3 h-2.5 w-1/4" />
-              </div>
+              <div className="skeleton-bar h-3 w-32" />
+              <div
+                className={
+                  index === 0
+                    ? "skeleton-bar mt-4 h-8 w-3/4"
+                    : "skeleton-bar mt-3 h-5 w-2/3"
+                }
+              />
+              <div className="skeleton-bar mt-3 h-3 w-full max-w-[42rem]" />
+              <div className="skeleton-bar mt-2 h-3 w-4/5 max-w-[38rem]" />
             </li>
           ))}
         </ul>
