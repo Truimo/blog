@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { BlockWrapper } from "@/components/notion/blocks/layout";
 import { RichText } from "@/components/notion/rich-text";
 
-/** 引用：用柔和底色与略大的字区分语境，避免每段都变成高对比卡片。 */
+/** 引用：一条细线，像稿纸上划出的一段旁注。 */
 export function Quote({
   block,
   children,
@@ -12,8 +12,8 @@ export function Quote({
   children?: ReactNode;
 }) {
   return (
-    <BlockWrapper className="my-5" color={block.quote.color}>
-      <blockquote className="rounded-[0.75rem] bg-surface px-5 py-4 text-[1.0625rem] text-ink-secondary italic leading-[1.8]">
+    <BlockWrapper className="my-6" color={block.quote.color}>
+      <blockquote className="border-l-2 border-accent pl-5 text-[1.0625rem] text-ink-secondary leading-[1.8]">
         <p className="break-words [&:not(:first-child)]:mt-2">
           <RichText rich_text={block.quote.rich_text} />
         </p>

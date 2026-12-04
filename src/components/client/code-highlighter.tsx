@@ -108,19 +108,15 @@ export function CodeHighlighter({
   };
 
   return (
-    <figure className="code-card my-6">
-      <figcaption className="mb-3 flex items-center justify-between gap-4 pb-2 font-sans text-[0.6875rem] text-ink-tertiary">
-        <span className="min-w-0 flex-1 font-mono font-medium tracking-[0.1em]">
-          {language}
-        </span>
+    <figure className="code-card">
+      <figcaption className="flex items-center justify-end font-sans text-[0.6875rem] text-ink-tertiary">
+        <span className="sr-only">{language} 代码</span>
         <button
           type="button"
           onClick={copy}
           className={clsxm(
-            "inline-flex min-h-8 items-center rounded-[0.375rem] px-2 text-[0.6875rem] transition-colors",
-            copied
-              ? "text-accent decoration-accent"
-              : "text-ink-secondary hover:bg-surface-raised hover:text-ink",
+            "-mb-2 inline-flex min-h-11 items-center px-2.5 text-[0.6875rem] transition-colors",
+            copied ? "text-accent" : "text-ink-secondary hover:text-ink",
           )}
           aria-label={copied ? "代码已复制，再次复制" : "复制代码"}
         >

@@ -53,26 +53,18 @@ export function BookmarkCard({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="grid min-h-14 grid-cols-[minmax(0,1fr)_3rem] overflow-hidden rounded-[0.75rem] border border-separator bg-surface-raised no-underline transition-colors hover:border-separator-strong"
+      className="embedded-link"
     >
-      <div className="min-w-0 px-4 py-3.5 text-left">
-        <p className="overflow-hidden text-ellipsis whitespace-nowrap font-medium text-[0.875rem] text-ink leading-5">
-          {title}
-        </p>
+      <div className="min-w-0">
+        <p className="embedded-link__title">{title}</p>
         {description && (
-          <p className="mt-0.5 line-clamp-2 text-[0.75rem] text-ink-secondary leading-4">
+          <p className="mt-0.5 line-clamp-1 text-[0.75rem] text-ink-secondary leading-4">
             {description}
           </p>
         )}
-        <p className="mt-1.5 flex items-center gap-1 overflow-hidden text-ellipsis whitespace-nowrap font-mono text-[0.6875rem] text-ink-tertiary leading-4">
-          <span>{url}</span>
-          <ExternalLinkIcon />
-        </p>
+        <p className="embedded-link__meta">{url}</p>
       </div>
-      <span
-        aria-hidden="true"
-        className="grid place-items-center border-l border-separator text-ink-tertiary"
-      >
+      <span className="embedded-link__arrow" aria-hidden="true">
         <ExternalLinkIcon />
       </span>
       <span className="sr-only">（在新标签页打开）</span>
@@ -91,8 +83,8 @@ function getHost(url: string): string {
 const ExternalLinkIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    width="12"
-    height="12"
+    width="14"
+    height="14"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"

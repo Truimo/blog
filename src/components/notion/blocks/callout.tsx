@@ -18,10 +18,8 @@ export function Callout({
   return (
     <div
       className={clsxm(
-        "my-5 rounded-[0.75rem] border px-4 py-3.5 leading-[1.75]",
-        hasOwnBackground
-          ? "border-separator"
-          : "border-accent/20 bg-accent-soft",
+        "my-5 border-l-2 px-4 py-3 leading-[1.85]",
+        hasOwnBackground ? "border-separator-strong" : "border-accent",
         colorClass(block.callout.color),
       )}
     >

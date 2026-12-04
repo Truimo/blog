@@ -11,7 +11,7 @@ export function Table({
 }) {
   return (
     <section
-      className="scroll-thin my-6 overflow-x-auto rounded-[0.75rem] border border-separator"
+      className="scroll-thin my-6 overflow-x-auto border-y border-separator"
       aria-label="文章表格，可用方向键横向滚动"
       // biome-ignore lint/a11y/noNoninteractiveTabindex: 可横向滚动的表格需要键盘访问
       tabIndex={0}
@@ -39,7 +39,7 @@ export function TableRow({
       {block.table_row.cells.map((cell, idx) => {
         const isHeader = isHeaderRow || (isRowHeaderColumn && idx === 0);
         const className = isHeader
-          ? "border-b border-separator bg-surface px-3.5 py-2.5 text-left font-mono text-[0.75rem] font-semibold text-ink"
+          ? "border-b border-ink px-3.5 py-2.5 text-left font-sans text-[0.75rem] font-semibold text-ink"
           : "border-b border-separator px-3.5 py-2.5 align-top text-[0.875rem] text-ink-secondary";
         return isHeader ? (
           <th

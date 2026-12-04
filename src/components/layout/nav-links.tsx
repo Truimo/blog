@@ -57,7 +57,7 @@ function NavItems({ activeHref }: { activeHref?: string }) {
               rel="noopener noreferrer"
               data-external="true"
             >
-              {link.label}
+              <span>{link.label}</span>
               <span className="sr-only">（在新标签页打开）</span>
             </a>
           </li>

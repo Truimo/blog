@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { colorClass } from "@/lib/colors";
 import { clsxm } from "@/lib/utils";
 
-/** Notion 段落：块之间靠纵向节奏分隔，行高来自 body 的 1.75 */
+/** Notion 块：只负责底色，纵向节奏交给文章正文。 */
 export function BlockWrapper({
   children,
   className,
@@ -13,7 +13,7 @@ export function BlockWrapper({
   color?: string;
 }) {
   return (
-    <div className={clsxm("py-2 leading-[1.75]", className, colorClass(color))}>
+    <div className={clsxm("leading-[1.8]", className, colorClass(color))}>
       {children}
     </div>
   );
@@ -31,7 +31,7 @@ export function InlineBlock({
   return (
     <p
       className={clsxm(
-        "break-words py-2 leading-[1.75]",
+        "break-words leading-[1.8]",
         className,
         colorClass(color),
       )}

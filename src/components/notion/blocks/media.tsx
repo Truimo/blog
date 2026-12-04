@@ -33,7 +33,7 @@ export function Img({ block }: { block: ImageBlockObjectResponse }) {
          * 只给容器一个宽度上限，不锁宽高比：加载前高度可能略动，
          * 但不会把竖图裁成横幅，也不会给每张图强塞一条空横幅。
          */}
-        <span className="block min-h-8 min-w-8 max-w-full overflow-hidden rounded-[0.75rem] bg-surface">
+        <span className="block min-h-8 min-w-8 max-w-full overflow-hidden">
           {/* biome-ignore lint/performance/noImgElement: remote Notion images without dimensions */}
           <img
             src={url}
@@ -68,7 +68,7 @@ export function Video({ block }: { block: VideoBlockObjectResponse }) {
           src={url}
           controls
           preload="metadata"
-          className="max-w-full rounded-[0.75rem] bg-surface"
+          className="max-w-full bg-surface"
         />
         <Caption caption={video.caption} />
       </figure>
@@ -84,7 +84,7 @@ export function Audio({ block }: { block: AudioBlockObjectResponse }) {
       : `/api/notion/audio/${block.id}`;
   return (
     <BlockWrapper className="my-6">
-      <div className="rounded-[0.75rem] border border-separator bg-surface px-4 py-3.5">
+      <div className="border-y border-separator py-3">
         {/* biome-ignore lint/a11y/useMediaCaption: Notion audio has no caption tracks */}
         <audio src={url} controls preload="metadata" className="w-full" />
         <Caption caption={audio.caption} />
@@ -123,7 +123,7 @@ export function FileLike({
         href={url}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex min-h-11 items-center gap-2 rounded-[0.5rem] border border-separator bg-surface px-4 text-callout text-ink transition-colors hover:border-separator-strong hover:text-ink"
+        className="inline-flex min-h-11 items-center gap-2 border-b border-separator py-2 text-callout text-ink transition-colors hover:border-accent hover:text-link-hover"
       >
         <span aria-hidden="true">{kind === "pdf" ? "PDF" : "FILE"}</span>
         <span className="break-all">{name}</span>

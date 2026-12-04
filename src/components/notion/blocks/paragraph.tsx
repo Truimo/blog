@@ -23,7 +23,7 @@ export function Paragraph({
         )}
         <RichText rich_text={block.paragraph.rich_text} />
       </InlineBlock>
-      {children && <div className="pl-5">{children}</div>}
+      {children && <div className="pl-4">{children}</div>}
     </>
   );
 }

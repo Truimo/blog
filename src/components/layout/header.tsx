@@ -8,9 +8,6 @@ export const Header = () => {
     <header className="site-header">
       <div className="site-header__inner">
         <Link className="site-brand" href="/">
-          <span className="site-brand__mark" aria-hidden="true">
-            浅
-          </span>
           <span className="site-brand__name">{blogName}</span>
         </Link>
         <nav aria-label="主导航">

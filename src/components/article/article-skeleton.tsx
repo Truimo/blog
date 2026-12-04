@@ -1,8 +1,4 @@
-import {
-  ARTICLE_COLUMN_CLASS,
-  ArticleFrame,
-} from "@/components/article/article-layout";
-import { clsxm } from "@/lib/utils";
+import { ArticleFrame } from "@/components/article/article-layout";
 
 const lineWidths = ["w-full", "w-[94%]", "w-[88%]", "w-[72%]", "w-[46%]"];
 
@@ -15,32 +11,25 @@ export function ArticleSkeleton() {
     <ArticleFrame>
       <output className="block" aria-busy="true" aria-live="polite">
         <span className="sr-only">正在加载文章</span>
-        <header className={clsxm(ARTICLE_COLUMN_CLASS)}>
-          <div className="h-3 w-20 bg-skeleton" aria-hidden="true" />
-          <div className="mt-4 space-y-3" aria-hidden="true">
-            <div className="h-10 w-[88%] bg-skeleton md:h-11" />
-            <div className="h-10 w-[64%] bg-skeleton md:h-11" />
+        <header className="article-title">
+          <div className="mt-2 space-y-4" aria-hidden="true">
+            <div className="h-12 w-[90%] bg-skeleton sm:h-16" />
+            <div className="h-12 w-[62%] bg-skeleton sm:h-16" />
           </div>
-          <div className="mt-5 space-y-2.5" aria-hidden="true">
-            <div className="h-3.5 w-full bg-skeleton/70" />
-            <div className="h-3.5 w-[76%] bg-skeleton/70" />
+          <div className="mt-6 space-y-2.5" aria-hidden="true">
+            <div className="h-3.5 w-full max-w-[34rem] bg-skeleton/70" />
+            <div className="h-3.5 w-[74%] max-w-[26rem] bg-skeleton/70" />
           </div>
-          <div className="mt-7 flex items-center gap-3" aria-hidden="true">
+          <div className="mt-6 flex items-center gap-3" aria-hidden="true">
             <div className="h-3 w-20 bg-skeleton/70" />
             <div className="h-3 w-16 bg-skeleton/50" />
           </div>
         </header>
 
-        <div
-          className={clsxm(ARTICLE_COLUMN_CLASS, "mt-10 min-h-[52vh]")}
-          aria-hidden="true"
-        >
+        <div className="article-body mt-10 min-h-[52vh]" aria-hidden="true">
           <div className="space-y-3.5">
             {lineWidths.map((width) => (
-              <div
-                key={width}
-                className={clsxm("h-3.5 bg-skeleton/50", width)}
-              />
+              <div key={width} className={`h-3.5 bg-skeleton/50 ${width}`} />
             ))}
           </div>
         </div>

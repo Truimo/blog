@@ -9,21 +9,14 @@ export function Embed({ block }: { block: EmbedBlockObjectResponse }) {
         href={block.embed.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-14 items-center gap-3 rounded-[0.75rem] border border-separator bg-surface-raised px-4 py-3 text-callout transition-colors hover:border-separator-strong hover:text-ink"
+        className="embedded-link"
       >
-        <span
-          aria-hidden="true"
-          className="grid size-8 shrink-0 place-items-center rounded-[0.5rem] bg-surface text-caption text-ink-secondary"
-        >
-          ↗
-        </span>
         <span className="min-w-0">
-          <span className="block truncate font-medium text-ink">
-            {host || "外部嵌入"}
-          </span>
-          <span className="block truncate font-mono text-[0.6875rem] text-ink-tertiary">
-            {block.embed.url}
-          </span>
+          <span className="embedded-link__title">{host || "外部嵌入"}</span>
+          <span className="embedded-link__meta">{block.embed.url}</span>
+        </span>
+        <span className="embedded-link__arrow" aria-hidden="true">
+          ↗
         </span>
         <span className="sr-only">（在新标签页打开）</span>
       </a>

@@ -4,12 +4,7 @@ import type { Category as CategoryType, Tag } from "@/types";
 
 export function Category({ category }: { category: CategoryType }) {
   return (
-    <span
-      className={clsxm(
-        colorClass(category.color),
-        "font-mono text-caption tracking-[0.08em]",
-      )}
-    >
+    <span className={clsxm(colorClass(category.color), "text-caption")}>
       {category.name}
     </span>
   );

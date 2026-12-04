@@ -1,6 +1,17 @@
 import { Suspense } from "react";
-import { PostIndex, PostIndexSkeleton } from "@/components/home/post-index";
-import { blogLink, blogName, blogTagline, blogTitle } from "@/lib/site-info";
+import {
+  LeadPost,
+  LeadPostSkeleton,
+  PostIndex,
+  PostIndexSkeleton,
+} from "@/components/home/post-index";
+import {
+  aboutLink,
+  blogLink,
+  blogName,
+  blogTagline,
+  blogTitle,
+} from "@/lib/site-info";
 
 export const metadata = {
   title: { absolute: blogTitle },
@@ -9,53 +20,44 @@ export const metadata = {
 
 export default function HomePage(props: PageProps<"/">) {
   return (
-    <div>
-      <header className="relative overflow-hidden rounded-[1.25rem] border border-separator bg-surface-raised p-6 shadow-[0_1px_2px_rgb(24_24_23_/_4%),_0_12px_40px_rgb(24_24_23_/_5%)] sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-28 -right-16 size-64 rounded-full bg-accent/[0.08] blur-3xl"
-        />
-        <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-[40rem]">
-            <p className="font-mono text-[0.6875rem] font-medium text-accent uppercase tracking-[0.14em]">
-              Written by Xiaomo
-            </p>
-            <h1 className="mt-3 text-balance font-bold text-[2.25rem] text-ink leading-[1.12] tracking-[-0.045em] sm:text-[2.75rem]">
-              {blogName}
-            </h1>
-            <p className="mt-3 max-w-[32rem] text-pretty text-[0.9375rem] text-ink-secondary leading-[1.65]">
-              {blogTagline}。记录技术、阅读与生活里值得留下的片段。
-            </p>
-          </div>
-
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <a
-              className="inline-flex min-h-10 items-center rounded-[0.5rem] bg-accent px-4 text-caption font-medium text-button-fg shadow-[0_1px_2px_rgb(24_24_23_/_12%)] transition-colors hover:bg-accent-hover"
-              href="/feed"
-            >
-              RSS 订阅
-            </a>
-            <a
-              className="inline-flex min-h-10 items-center rounded-[0.5rem] px-4 text-caption font-medium text-ink-secondary transition-colors hover:bg-surface hover:text-ink"
-              href="https://www.truimo.com/about"
-            >
-              关于作者
-            </a>
-          </div>
+    <div className="home">
+      <header className="home-intro">
+        <h1 className="home-intro__title">{blogName}</h1>
+        <p className="home-intro__description">
+          {blogTagline}。把值得再读一遍的想法，慢慢写在这里。
+        </p>
+        <div className="home-intro__meta">
+          <a
+            className="home-intro__link home-intro__link--primary"
+            href="/feed"
+          >
+            RSS 订阅
+          </a>
+          <a
+            className="home-intro__link home-intro__link--quiet"
+            href={aboutLink}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            关于作者
+            <span className="sr-only">（在新标签页打开）</span>
+          </a>
         </div>
       </header>
 
-      <section aria-labelledby="archive-heading" className="mt-10 sm:mt-14">
-        <div className="flex items-baseline justify-between gap-6">
-          <h2
-            className="font-semibold text-[1.125rem] text-ink tracking-[-0.02em]"
-            id="archive-heading"
-          >
-            最近文章
+      <Suspense fallback={<LeadPostSkeleton />}>
+        <LeadPost searchParams={props.searchParams} />
+      </Suspense>
+
+      <section
+        aria-labelledby="archive-heading"
+        className="archive"
+        id="archive"
+      >
+        <div className="archive__heading">
+          <h2 className="archive__title" id="archive-heading">
+            更早的文章
           </h2>
-          <p className="font-mono text-[0.6875rem] text-ink-tertiary uppercase tracking-[0.1em]">
-            Notes & essays
-          </p>
         </div>
         <Suspense fallback={<PostIndexSkeleton />}>
           <PostIndex searchParams={props.searchParams} />
