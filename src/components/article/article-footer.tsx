@@ -1,5 +1,4 @@
 import { ARTICLE_COLUMN_CLASS } from "@/components/article/article-layout";
-import { BackButton } from "@/components/client/back-button";
 import { CopyLinkButton } from "@/components/client/copy-link";
 import { Signature } from "@/components/signature";
 import { blogAuthor } from "@/lib/site-info";
@@ -17,8 +16,6 @@ export function ArticleFooter({
       className={clsxm(ARTICLE_COLUMN_CLASS, "article-footer print:mt-8")}
     >
       <div className="article-footer__actions print:hidden">
-        <BackButton arrow href="/" label="返回上一页" />
-        <CopyLinkButton link={link} label="复制本文链接" />
         <a className="article-footer__button ml-auto" href="#post-title">
           回到文章开头
         </a>
@@ -40,7 +37,11 @@ export function ArticleFooter({
             ，不得用于商业用途或改编。
           </p>
           <p className="article-footer__canonical">
-            永久地址：<span className="break-all">{link}</span>
+            <span>文章链接：</span>
+            <span className="article-footer__canonical-url break-all">
+              {link}
+            </span>
+            <CopyLinkButton link={link} label="复制" />
           </p>
         </div>
         <div className="article-footer__signature" aria-hidden="true">

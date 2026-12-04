@@ -9,6 +9,8 @@ export function Signature() {
     >
       <g
         strokeLinecap="round"
+        stroke="var(--color-ink-secondary)"
+        fill="var(--color-ink-secondary)"
         fillRule="evenodd"
         fontSize="9pt"
         strokeWidth="0.25mm"

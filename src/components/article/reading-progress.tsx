@@ -5,8 +5,10 @@
 export function ReadingProgress() {
   return (
     <div
-      className="article-reading-progress sticky z-10 -mb-px h-px overflow-hidden bg-separator/40 print:hidden"
-      style={{ top: "var(--header-h)" }}
+      className="article-reading-progress sticky z-10 mb-px h-px overflow-hidden bg-separator/40 print:hidden"
+      style={{
+        top: "calc(var(--header-h) + 1px)",
+      }}
       aria-hidden="true"
     >
       <div className="article-reading-progress__bar h-full bg-accent" />

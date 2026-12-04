@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { PostIndex, PostIndexSkeleton } from "@/components/home/post-index";
-import { aboutLink, blogLink, blogName, blogTitle } from "@/lib/site-info";
+import { blogLink, blogTitle } from "@/lib/site-info";
 
 export const metadata = {
   title: { absolute: blogTitle },
@@ -16,19 +16,9 @@ export default function HomePage(props: PageProps<"/">) {
           <p className="home-intro__seal" aria-hidden="true">
             沫
           </p>
-          <h1 className="home-intro__title">{blogName}</h1>
+          <h1 className="home-intro__title">浅小沫</h1>
         </div>
-        <p className="home-intro__description">
-          技术、阅读与生活。把想清楚的事情写下来，也把还没想清楚的留在路上。
-        </p>
-        <p className="home-intro__note">持续写作，偶尔整理。</p>
-        <nav aria-label="站点链接" className="home-intro__links">
-          <a href="/feed">RSS 订阅</a>
-          <a href={aboutLink} rel="noopener noreferrer" target="_blank">
-            关于作者
-            <span className="sr-only">（在新标签页打开）</span>
-          </a>
-        </nav>
+        <p className="home-intro__description">技术、阅读与生活。</p>
       </header>
 
       <div className="home-main">

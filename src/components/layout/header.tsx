@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { NavLinks, StaticNavLinks } from "@/components/layout/nav-links";
-import { blogName } from "@/lib/site-info";
+import { blogTitle } from "@/lib/site-info";
 
 export const Header = () => {
   return (
     <header className="site-header">
       <div className="site-header__inner">
-        <Link className="site-brand" href="/" aria-label={`${blogName}首页`}>
-          <span className="site-brand__name">{blogName}</span>
+        <Link className="site-brand" href="/" aria-label={`${blogTitle}首页`}>
+          <span className="site-brand__name">{blogTitle}</span>
         </Link>
         <nav aria-label="主导航">
           {/*

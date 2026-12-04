@@ -3,6 +3,33 @@
 import { useEffect, useRef, useState } from "react";
 import { clsxm } from "@/lib/utils";
 
+type Highlighter = Awaited<ReturnType<typeof createHighlighter>>;
+
+let highlighterPromise: Promise<Highlighter> | null = null;
+
+async function createHighlighter() {
+  const { createHighlighterCoreSync, createJavaScriptRegexEngine } =
+    await import("shiki");
+  const githubDark = (await import("shiki/themes/github-dark.mjs")).default;
+  const githubLight = (await import("shiki/themes/github-light.mjs")).default;
+
+  return createHighlighterCoreSync({
+    engine: createJavaScriptRegexEngine({ forgiving: true }),
+    themes: [githubLight, githubDark],
+    langs: [],
+  });
+}
+
+function getHighlighter() {
+  highlighterPromise ??= createHighlighter();
+  return highlighterPromise;
+}
+
+function languageLabel(lang?: string) {
+  if (!lang) return "TEXT";
+  return lang.toUpperCase();
+}
+
 /**
  * 先在服务端输出可读的纯文本代码，再在客户端按需加载 Shiki 着色。
  * 复制按钮不依赖高亮是否成功；失败时仍可复制原始文本。
@@ -18,7 +45,7 @@ export function CodeHighlighter({
   const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState("");
   const [html, setHtml] = useState<string | null>(null);
-  const language = (lang ?? "text").toUpperCase();
+  const language = languageLabel(lang);
 
   useEffect(() => {
     let cancelled = false;
@@ -26,32 +53,22 @@ export function CodeHighlighter({
 
     (async () => {
       try {
-        const { createHighlighterCoreSync, createJavaScriptRegexEngine } =
-          await import("shiki");
         const { bundledLanguages } = await import("shiki/langs");
-        const githubDark = (await import("shiki/themes/github-dark.mjs"))
-          .default;
-        const githubLight = (await import("shiki/themes/github-light.mjs"))
-          .default;
         if (cancelled) return;
 
-        const highlighter = createHighlighterCoreSync({
-          engine: createJavaScriptRegexEngine({ forgiving: true }),
-          themes: [githubDark, githubLight],
-          langs: [],
-        });
+        const highlighter = await getHighlighter();
 
-        const language =
+        const resolvedLanguage =
           lang && lang in bundledLanguages ? lang : ("text" as const);
-        if (!highlighter.getLoadedLanguages().includes(language)) {
+        if (!highlighter.getLoadedLanguages().includes(resolvedLanguage)) {
           const loader =
-            bundledLanguages[language as keyof typeof bundledLanguages];
+            bundledLanguages[resolvedLanguage as keyof typeof bundledLanguages];
           if (loader) await highlighter.loadLanguage(await loader());
         }
         if (cancelled) return;
 
         const html = highlighter.codeToHtml(text, {
-          lang: language,
+          lang: resolvedLanguage,
           themes: { light: "github-light", dark: "github-dark" },
           /*
            * 只修正主题里压在代码卡片底上对比度不足的几个颜色：
@@ -109,14 +126,16 @@ export function CodeHighlighter({
 
   return (
     <figure className="code-card">
-      <figcaption className="flex items-center justify-end font-sans text-[0.6875rem] text-ink-tertiary">
-        <span className="sr-only">{language} 代码</span>
+      <figcaption className="font-sans text-[0.6875rem]">
+        <span className="text-code-label" aria-hidden="true">
+          {language}
+        </span>
         <button
           type="button"
           onClick={copy}
           className={clsxm(
-            "-mb-2 inline-flex min-h-11 items-center px-2.5 text-[0.6875rem] transition-colors",
-            copied ? "text-accent" : "text-ink-secondary hover:text-ink",
+            "inline-flex min-h-8 items-center px-1 text-[0.6875rem] transition-colors",
+            copied ? "text-accent" : "text-code-label hover:text-code-ink",
           )}
           aria-label={copied ? "代码已复制，再次复制" : "复制代码"}
         >

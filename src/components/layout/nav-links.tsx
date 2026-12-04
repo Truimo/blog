@@ -10,7 +10,6 @@ const pageLinks = [
 ] as const;
 
 const utilityLinks = [
-  { href: "/feed", label: "RSS", external: false },
   {
     href: aboutLink,
     label: "关于",
@@ -77,7 +76,7 @@ export function StaticNavLinks() {
 }
 
 /**
- * 主导航：文章 / 友链 / RSS / 关于。
+ * 主导航：文章 / 友链 / 关于。
  * 仅因为需要 usePathname 标记 aria-current，才保留 Client Component；
  * 其余链接都是原生文档导航，不引入额外交互。
  */
