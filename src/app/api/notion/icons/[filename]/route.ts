@@ -16,10 +16,17 @@ export async function GET(
     mode === "dark" ? "?mode=dark" : mode === "light" ? "?mode=light" : "";
   const url = `https://www.notion.so/icons/${filename}${query}`;
 
-  const res = await fetch(url, {
-    method: "GET",
-    headers: { "User-Agent": request.headers.get("User-Agent") ?? "" },
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      headers: {
+        Accept: "image/svg+xml,image/*;q=0.8,*/*;q=0.5",
+        "User-Agent": request.headers.get("User-Agent") ?? "",
+      },
+    });
+  } catch {
+    return new Response("Bad Gateway", { status: 502 });
+  }
 
   if (!res.ok) {
     return new Response("Not Found", { status: 404 });
@@ -28,8 +35,9 @@ export async function GET(
   const buffer = await res.arrayBuffer();
 
   const headers: Record<string, string> = {
-    "Content-Type": "application/octet-stream",
+    "Content-Type": "image/svg+xml",
     "Cache-Control": "public, max-age=604800, immutable",
+    "X-Content-Type-Options": "nosniff",
   };
   const contentType = res.headers.get("Content-Type");
   if (contentType !== null) {

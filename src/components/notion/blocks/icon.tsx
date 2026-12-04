@@ -1,6 +1,7 @@
 import type { PageIconResponse } from "@notionhq/client/build/src/api-endpoints.js";
 
 const NOTION_ICONS_PREFIX = "https://www.notion.so/icons/";
+const ICON_STYLE = { width: "1em", height: "1em" } as const;
 
 function imgNode(src: string, srcSetDark?: string) {
   if (srcSetDark) {
@@ -12,7 +13,8 @@ function imgNode(src: string, srcSetDark?: string) {
           type="image/svg+xml"
         />
         <img
-          className="inline-block h-em object-cover"
+          className="inline-block object-contain"
+          style={ICON_STYLE}
           src={src}
           alt=""
           referrerPolicy="no-referrer"
@@ -23,7 +25,8 @@ function imgNode(src: string, srcSetDark?: string) {
   return (
     // biome-ignore lint/performance/noImgElement: tiny notion icon without dimensions
     <img
-      className="inline-block h-em object-cover"
+      className="inline-block object-contain"
+      style={ICON_STYLE}
       src={src}
       alt=""
       referrerPolicy="no-referrer"

@@ -101,7 +101,8 @@ function Mention({
     return (
       // biome-ignore lint/performance/noImgElement: tiny inline custom emoji
       <img
-        className="inline-block h-em object-cover"
+        className="inline-block object-contain"
+        style={{ width: "1em", height: "1em" }}
         src={m.custom_emoji.url}
         alt={m.custom_emoji.name}
         referrerPolicy="no-referrer"

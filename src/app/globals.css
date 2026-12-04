@@ -1336,19 +1336,34 @@
   margin-block: 0.3em;
 }
 
-.article-body blockquote {
-  margin-block: 2em;
-  border-block: 1px solid var(--color-separator);
-  border-inline-start: 0;
-  padding: 1.15rem 0;
-  color: var(--color-ink-secondary);
-  font-size: 1.125em;
-  font-weight: 450;
-  line-height: 1.78;
+.article-body .quote-block {
+  margin-block: 1.5rem;
 }
 
-.article-body blockquote p {
-  margin-block: 0.5em;
+.article-body .quote {
+  border-inline-start: 2px solid var(--color-accent);
+  padding-inline-start: 1.15rem;
+  color: var(--color-ink-secondary);
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 1.8;
+}
+
+.article-body .quote__text {
+  margin-block: 0;
+  overflow-wrap: break-word;
+}
+
+.article-body .quote__children {
+  margin-top: 0.75rem;
+}
+
+.article-body .quote .quote {
+  border-inline-start-color: var(--color-separator-strong);
+}
+
+.article-body .quote p + p {
+  margin-top: 0.5rem;
 }
 
 .article-body hr {

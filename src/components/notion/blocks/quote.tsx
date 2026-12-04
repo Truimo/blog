@@ -12,12 +12,12 @@ export function Quote({
   children?: ReactNode;
 }) {
   return (
-    <BlockWrapper className="my-6" color={block.quote.color}>
-      <blockquote className="border-l-2 border-accent pl-5 text-[1.0625rem] text-ink-secondary leading-[1.8]">
-        <p className="break-words [&:not(:first-child)]:mt-2">
+    <BlockWrapper className="quote-block not-prose" color={block.quote.color}>
+      <blockquote className="quote">
+        <p className="quote__text">
           <RichText rich_text={block.quote.rich_text} />
         </p>
-        {children}
+        {children && <div className="quote__children">{children}</div>}
       </blockquote>
     </BlockWrapper>
   );
