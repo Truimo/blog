@@ -182,13 +182,7 @@ function Pagination({
 
   return (
     <div className="archive__footer">
-      {!hasMore && (
-        <p className="archive__end-note">
-          已经读到最早一篇。也可以去
-          <Link href="/friends">朋友们的博客</Link>
-          看看。
-        </p>
-      )}
+      {!hasMore && <p className="archive__end-note">已经读到最早一篇。</p>}
       {(currentCursor || nextHref) && (
         <nav aria-label="文章分页" className="pagination">
           {currentCursor ? (
