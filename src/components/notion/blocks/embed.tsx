@@ -15,9 +15,6 @@ export function Embed({ block }: { block: EmbedBlockObjectResponse }) {
           <span className="embedded-link__title">{host || "外部嵌入"}</span>
           <span className="embedded-link__meta">{block.embed.url}</span>
         </span>
-        <span className="embedded-link__arrow" aria-hidden="true">
-          ↗
-        </span>
         <span className="sr-only">（在新标签页打开）</span>
       </a>
       {block.embed.caption.length > 0 && (

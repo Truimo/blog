@@ -7,7 +7,7 @@ export const Header = () => {
   return (
     <header className="site-header">
       <div className="site-header__inner">
-        <Link className="site-brand" href="/">
+        <Link className="site-brand" href="/" aria-label={`${blogName}首页`}>
           <span className="site-brand__name">{blogName}</span>
         </Link>
         <nav aria-label="主导航">

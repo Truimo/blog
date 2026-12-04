@@ -5,7 +5,7 @@ import { ArticleFooter } from "@/components/article/article-footer";
 import { ArticleHeader } from "@/components/article/article-header";
 import { ArticleFrame } from "@/components/article/article-layout";
 import { ArticleSkeleton } from "@/components/article/article-skeleton";
-import { ArticleTocMobile } from "@/components/article/article-toc";
+import { ArticleToc, ArticleTocMobile } from "@/components/article/article-toc";
 import { ReadingProgress } from "@/components/article/reading-progress";
 import { readingMinutes } from "@/components/article/reading-time";
 import { NotionRenderer } from "@/components/notion/notion-renderer";
@@ -103,11 +103,11 @@ async function PostContent({
         dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
       <ReadingProgress />
-      <ArticleFrame>
+      <ArticleFrame toc={<ArticleToc items={outline.toc} />}>
         <article className="min-w-0" aria-labelledby="post-title">
           <ArticleHeader post={post} minutes={minutes} />
           <ArticleTocMobile items={outline.toc} />
-          <div className="article-body mt-12">
+          <div className="article-body mt-9">
             <NotionRenderer blocks={blocks} outline={outline} />
           </div>
           <ArticleFooter title={post.title} link={canonical} />

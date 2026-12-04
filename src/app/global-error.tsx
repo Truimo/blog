@@ -13,22 +13,22 @@ const styles = `
     justify-content: center;
     font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
       "Noto Sans SC", "Segoe UI", sans-serif;
-    background-color: #fcfcfb;
-    color: #181817;
+    background-color: #f2efe7;
+    color: #1f1e1a;
   }
   .card {
     margin: 1.25rem;
     padding: 2rem;
     max-width: 28rem;
-    border-top: 1px solid #181817;
-    border-bottom: 1px solid #e6e6e1;
+    border-top: 1px solid #1f1e1a;
+    border-bottom: 1px solid #d7d2c5;
   }
   .code {
     margin: 0;
     font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
     font-size: 0.75rem;
-    letter-spacing: 0.04em;
-    color: #1f5fd1;
+    letter-spacing: 0;
+    color: #235c64;
   }
   .title {
     margin: 0.75rem 0 0;
@@ -38,14 +38,14 @@ const styles = `
     font-weight: 700;
     letter-spacing: -0.035em;
     line-height: 1.2;
-    color: #181817;
+    color: #1f1e1a;
     text-wrap: balance;
   }
   .message {
     margin: 0.75rem 0 0;
     font-size: 0.9375rem;
     line-height: 1.75;
-    color: #5f5f5b;
+    color: #5c594f;
     word-break: break-word;
     text-wrap: pretty;
   }
@@ -58,21 +58,21 @@ const styles = `
     padding: 0 1rem;
     font-size: 0.9375rem;
     font-family: inherit;
-    color: #ffffff;
-    background: #181817;
-    border: 1px solid #181817;
+    color: #fbf9f3;
+    background: #235c64;
+    border: 1px solid #235c64;
     cursor: pointer;
     text-decoration: none;
   }
-  .button:hover { background: #1f5fd1; border-color: #1f5fd1; }
+  .button:hover { background: #16434a; border-color: #16434a; }
   .button.secondary {
-    color: #181817;
+    color: #1f1e1a;
     background: transparent;
-    border-color: #cfcfc8;
+    border-color: #b7b0a1;
   }
-  .button.secondary:hover { border-color: #181817; color: #1f5fd1; }
+  .button.secondary:hover { border-color: #235c64; color: #235c64; }
   a:focus-visible, button:focus-visible {
-    outline: 2px solid #1f5fd1;
+    outline: 2px solid #235c64;
     outline-offset: 3px;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -80,24 +80,24 @@ const styles = `
     html { scroll-behavior: auto !important; }
   }
   @media screen and (prefers-color-scheme: dark) {
-    body { background-color: #111110; color: #f2f2ee; }
-    .card { border-color: #f2f2ee; }
-    .code { color: #8fb3ff; }
-    .title { color: #f2f2ee; }
-    .message { color: #aaa9a1; }
+    body { background-color: #141412; color: #efebe2; }
+    .card { border-color: #efebe2; border-bottom-color: #34332d; }
+    .code { color: #8ec8ce; }
+    .title { color: #efebe2; }
+    .message { color: #b2aea2; }
     .button {
-      color: #111110;
-      background: #f2f2ee;
-      border-color: #f2f2ee;
+      color: #141412;
+      background: #8ec8ce;
+      border-color: #8ec8ce;
     }
-    .button:hover { background: #8fb3ff; border-color: #8fb3ff; }
+    .button:hover { background: #b3dde1; border-color: #b3dde1; }
     .button.secondary {
-      color: #f2f2ee;
+      color: #efebe2;
       background: transparent;
-      border-color: #454540;
+      border-color: #535048;
     }
-    .button.secondary:hover { border-color: #f2f2ee; color: #8fb3ff; }
-    a:focus-visible, button:focus-visible { outline-color: #8fb3ff; }
+    .button.secondary:hover { border-color: #8ec8ce; color: #8ec8ce; }
+    a:focus-visible, button:focus-visible { outline-color: #8ec8ce; }
   }
 `;
 

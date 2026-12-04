@@ -1,0 +1,56 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { TocItem } from "@/components/notion/outline";
+import { TocList } from "./article-toc-list";
+import { nestToc } from "./article-toc-utils";
+
+export function ArticleToc({ items }: { items: TocItem[] }) {
+  const [activeId, setActiveId] = useState<string | undefined>(items[0]?.id);
+
+  useEffect(() => {
+    const headings = items
+      .map((item) => document.getElementById(item.id))
+      .filter((heading): heading is HTMLElement => heading !== null);
+    if (headings.length === 0) return;
+
+    const visible = new Map<string, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visible.set(entry.target.id, entry.boundingClientRect.top);
+          } else {
+            visible.delete(entry.target.id);
+          }
+        }
+
+        if (visible.size > 0) {
+          const [id] = [...visible.entries()].sort((a, b) => a[1] - b[1])[0];
+          setActiveId(id);
+          return;
+        }
+
+        const passed = headings
+          .filter((heading) => heading.getBoundingClientRect().top < 120)
+          .at(-1);
+        if (passed) setActiveId(passed.id);
+      },
+      { rootMargin: "-18% 0px -68% 0px", threshold: 0 },
+    );
+
+    for (const heading of headings) observer.observe(heading);
+    return () => observer.disconnect();
+  }, [items]);
+
+  if (items.length < 3) return null;
+
+  return (
+    <nav aria-labelledby="article-toc-label" className="article-toc">
+      <p className="article-toc__label" id="article-toc-label">
+        本文目录
+      </p>
+      <TocList activeId={activeId} nodes={nestToc(items)} variant="rail" />
+    </nav>
+  );
+}

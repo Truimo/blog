@@ -7,7 +7,7 @@ const CurrentYear = async () => {
   return <>{new Date().getFullYear()}</>;
 };
 
-const linkClass = "underline decoration-separator-strong underline-offset-2";
+const linkClass = "site-footer__link";
 
 export const Footer = () => {
   return (
@@ -15,29 +15,34 @@ export const Footer = () => {
       <div className="site-footer__inner">
         <div className="site-footer__brand">
           <p className="site-footer__legal">
-            Copyright&nbsp;&copy;&nbsp;2019&nbsp;-&nbsp;
-            <Suspense fallback={null}>
-              <CurrentYear />
-            </Suspense>
-            &nbsp;
             <Link className={linkClass} href="/">
               {blogName}
             </Link>
-            {icp && (
-              <>
-                <span aria-hidden="true"> · </span>
-                <a
-                  className={linkClass}
-                  href="https://beian.miit.gov.cn/"
-                  rel="nofollow noopener noreferrer"
-                  target="_blank"
-                >
-                  {icp}
-                </a>
-              </>
-            )}
+            <span aria-hidden="true">，</span>
+            <span>2019 – </span>
+            <Suspense fallback={null}>
+              <CurrentYear />
+            </Suspense>
           </p>
         </div>
+        <nav aria-label="页脚导航" className="site-footer__nav">
+          <Link className={linkClass} href="/friends">
+            友链
+          </Link>
+          <a className={linkClass} href="/feed" rel="noreferrer">
+            RSS
+          </a>
+          {icp && (
+            <a
+              className={linkClass}
+              href="https://beian.miit.gov.cn/"
+              rel="nofollow noopener noreferrer"
+              target="_blank"
+            >
+              {icp}
+            </a>
+          )}
+        </nav>
       </div>
     </footer>
   );

@@ -15,7 +15,6 @@ const utilityLinks = [
     href: aboutLink,
     label: "关于",
     external: true,
-    optional: true,
   },
 ] as const;
 
@@ -26,7 +25,7 @@ function NavItems({ activeHref }: { activeHref?: string }) {
         const active =
           activeHref !== undefined &&
           (link.href === "/"
-            ? activeHref === "/"
+            ? activeHref === "/" || activeHref.startsWith("/post/")
             : activeHref.startsWith(link.href));
         return (
           <li key={link.href}>
@@ -42,22 +41,14 @@ function NavItems({ activeHref }: { activeHref?: string }) {
       })}
       {utilityLinks.map((link) =>
         link.external ? (
-          <li
-            className={
-              "optional" in link && link.optional
-                ? "site-nav__item--optional"
-                : undefined
-            }
-            key={link.href}
-          >
+          <li key={link.href}>
             <a
               className="site-nav__link"
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              data-external="true"
             >
-              <span>{link.label}</span>
+              {link.label}
               <span className="sr-only">（在新标签页打开）</span>
             </a>
           </li>

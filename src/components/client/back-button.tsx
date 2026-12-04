@@ -1,5 +1,6 @@
 "use client";
 
+import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { MouseEvent } from "react";
@@ -9,7 +10,15 @@ import type { MouseEvent } from "react";
  * 用 `next/link` 而不是裸 `<a>`，让静态壳内的跳转走客户端路由；
  * `href` 仍然是真实的 `/`，未水合时也做了正确的事。
  */
-export function BackButton({ label }: { label: string }) {
+export function BackButton({
+  href = "/" as Route,
+  label,
+  arrow = false,
+}: {
+  href?: Route;
+  label: string;
+  arrow?: boolean;
+}) {
   const router = useRouter();
 
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -20,7 +29,8 @@ export function BackButton({ label }: { label: string }) {
   };
 
   return (
-    <Link href="/" onClick={onClick} className="article-footer__button">
+    <Link href={href} onClick={onClick} className="article-footer__button">
+      {arrow && <span aria-hidden="true">←</span>}
       {label}
     </Link>
   );

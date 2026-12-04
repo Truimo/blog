@@ -1,13 +1,30 @@
+"use client";
+
+import { useState } from "react";
+
 /**
- * 友链使用首字标记，不加载第三方头像。
- *
- * 远程头像常有透明图、白底占位或防盗链页面，亮度与尺寸很难统一。
- * 这个标记只承担辨识，不抢站名的主层级。
+ * 友链头像：优先显示站点的真实头像，加载失败时退回首字标记。
+ * 首字始终在底层，图片加载成功后才覆盖，因此不会出现破图。
  */
-export function FriendAvatar({ name }: { name: string }) {
+export function FriendAvatar({ name, src }: { name: string; src?: string }) {
+  const [failed, setFailed] = useState(false);
+
   return (
     <span className="friend-avatar" aria-hidden="true" title={name}>
-      {initials(name)}
+      <span className="friend-avatar__fallback">{initials(name)}</span>
+      {src && !failed && (
+        // biome-ignore lint/performance/noImgElement: external avatars from many hosts
+        <img
+          alt=""
+          decoding="async"
+          height={64}
+          loading="lazy"
+          onError={() => setFailed(true)}
+          referrerPolicy="no-referrer"
+          src={src}
+          width={64}
+        />
+      )}
     </span>
   );
 }

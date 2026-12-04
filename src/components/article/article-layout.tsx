@@ -5,9 +5,20 @@ import { clsxm } from "@/lib/utils";
 export const ARTICLE_COLUMN_CLASS = "article-column";
 
 /**
- * 文章页采用「题名页 + 正文列」的上下结构。
- * 宽屏时目录落在页边，不挤进阅读视线；窄屏时收进正文顶部的折叠索引。
+ * 文章页采用「正文列 + 右侧目录」的结构。
+ * 目录只在真正有余量的宽屏出现；窄屏收进正文顶部的折叠索引。
  */
-export function ArticleFrame({ children }: { children: ReactNode }) {
-  return <div className={clsxm("article-frame")}>{children}</div>;
+export function ArticleFrame({
+  children,
+  toc,
+}: {
+  children: ReactNode;
+  toc?: ReactNode;
+}) {
+  return (
+    <div className={clsxm("article-frame", toc && "article-frame--with-toc")}>
+      <div className="article-frame__main">{children}</div>
+      {toc && <aside className="article-frame__rail">{toc}</aside>}
+    </div>
+  );
 }

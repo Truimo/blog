@@ -32,9 +32,7 @@ export default function ErrorPage({
         返回首页
       </Link>
       {error.digest && (
-        <p className="mt-2 w-full font-mono text-caption text-ink-secondary">
-          错误编号 {error.digest}
-        </p>
+        <p className="state-page__digest">错误编号 {error.digest}</p>
       )}
     </StatePage>
   );

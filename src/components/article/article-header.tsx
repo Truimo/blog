@@ -1,30 +1,24 @@
 import { TitleText } from "@/components/article/title-text";
 import { formatDate } from "@/lib/time";
-import { clsxm } from "@/lib/utils";
 import type { PostMeta } from "@/types";
 
 export function ArticleHeader({
   post,
   minutes,
   titleId = "post-title",
-  titleClassName,
 }: {
   post: PostMeta;
   minutes: number;
   titleId?: string;
-  titleClassName?: string;
 }) {
-  const date = formatDate(post.date, "YYYY.MM.DD");
+  const date = formatDate(post.date, "YYYY-MM-DD");
 
   return (
     <header className="article-title">
-      <h1
-        className={clsxm(
-          "article-title__heading text-pretty [overflow-wrap:anywhere]",
-          titleClassName,
-        )}
-        id={titleId}
-      >
+      {post.category.name && (
+        <p className="article-title__kicker">{post.category.name}</p>
+      )}
+      <h1 className="article-title__heading" id={titleId}>
         <TitleText text={post.title} />
       </h1>
 
@@ -33,27 +27,15 @@ export function ArticleHeader({
       )}
 
       <div className="article-title__meta">
-        {date && (
-          <time className="tabular-nums" dateTime={post.date}>
-            {date}
-          </time>
-        )}
-        <span aria-hidden="true">·</span>
-        <span className="tabular-nums">约 {minutes} 分钟</span>
-        {post.category.name && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span className="article-title__category">
-              {post.category.name}
-            </span>
-          </>
-        )}
+        <p className="article-title__byline">
+          {date && <time dateTime={post.date}>{date}</time>}
+          <span>{minutes} 分钟阅读</span>
+        </p>
         {post.tags.length > 0 && (
-          <span className="min-w-0 truncate">
+          <p className="article-title__tags">
             <span className="sr-only">标签：</span>
-            <span aria-hidden="true">· </span>
-            {post.tags.map((tag) => tag.name).join(" · ")}
-          </span>
+            {post.tags.map((tag) => tag.name).join("、")}
+          </p>
         )}
       </div>
     </header>
