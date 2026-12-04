@@ -9,7 +9,7 @@ export function ReadingProgress() {
       style={{ top: "var(--header-h)" }}
       aria-hidden="true"
     >
-      <div className="article-reading-progress__bar h-full bg-link" />
+      <div className="article-reading-progress__bar h-full bg-accent" />
     </div>
   );
 }

@@ -53,10 +53,10 @@ export function CopyLinkButton({
         onClick={onClick}
         aria-label={copied ? `${label}，已复制` : label}
         className={clsxm(
-          "inline-flex cursor-pointer select-none items-center justify-center border-separator text-ink transition-colors",
-          "hover:border-link hover:text-link-hover",
-          "print:hidden",
-          "min-h-11 min-w-11 rounded-full border px-4 text-caption",
+          "inline-flex min-h-11 cursor-pointer select-none items-center text-caption transition-colors",
+          "underline decoration-separator-strong underline-offset-4",
+          "hover:text-ink hover:decoration-ink",
+          copied ? "text-accent decoration-accent" : "text-ink-secondary",
         )}
       >
         {copied ? "已复制" : label}

@@ -12,7 +12,7 @@ import { RichText } from "@/components/notion/rich-text";
 function Caption({ caption }: { caption: RichTextItemResponse[] }) {
   if (caption.length === 0) return null;
   return (
-    <InlineBlock className="mt-1.5 text-caption text-ink-secondary">
+    <InlineBlock className="mt-1.5 text-caption text-ink-tertiary">
       <RichText rich_text={caption} />
     </InlineBlock>
   );
@@ -26,14 +26,14 @@ export function Img({ block }: { block: ImageBlockObjectResponse }) {
       : `/api/notion/image/${block.id}`;
   const alt = img.caption.map((c) => c.plain_text).join("");
   return (
-    <BlockWrapper className="my-5">
+    <BlockWrapper className="my-6">
       <figure className="mx-auto w-fit max-w-full">
         {/*
          * Notion API 不返回图片尺寸，不能安全写 width/height。
          * 只给容器一个宽度上限，不锁宽高比：加载前高度可能略动，
          * 但不会把竖图裁成横幅，也不会给每张图强塞一条空横幅。
          */}
-        <span className="block min-h-8 min-w-8 max-w-full overflow-hidden rounded-lg bg-separator/10">
+        <span className="block min-h-8 min-w-8 max-w-full overflow-hidden rounded-[2px] bg-surface">
           {/* biome-ignore lint/performance/noImgElement: remote Notion images without dimensions */}
           <img
             src={url}
@@ -45,7 +45,7 @@ export function Img({ block }: { block: ImageBlockObjectResponse }) {
           />
         </span>
         {img.caption.length > 0 && (
-          <figcaption className="mx-auto mt-2.5 max-w-[38rem] break-words text-center text-caption text-ink-secondary leading-5">
+          <figcaption className="mx-auto mt-2.5 max-w-[38rem] break-words text-center text-caption text-ink-tertiary leading-5">
             <RichText rich_text={img.caption} />
           </figcaption>
         )}
@@ -61,14 +61,14 @@ export function Video({ block }: { block: VideoBlockObjectResponse }) {
       ? video.external.url
       : `/api/notion/video/${block.id}`;
   return (
-    <BlockWrapper className="my-5">
+    <BlockWrapper className="my-6">
       <figure className="mx-auto w-fit max-w-full">
         {/* biome-ignore lint/a11y/useMediaCaption: Notion videos have no caption tracks */}
         <video
           src={url}
           controls
           preload="metadata"
-          className="max-w-full rounded-lg bg-black/5"
+          className="max-w-full rounded-[2px] bg-surface"
         />
         <Caption caption={video.caption} />
       </figure>
@@ -83,8 +83,8 @@ export function Audio({ block }: { block: AudioBlockObjectResponse }) {
       ? audio.external.url
       : `/api/notion/audio/${block.id}`;
   return (
-    <BlockWrapper className="my-5">
-      <div className="rounded-lg border border-separator bg-surface px-3.5 py-3">
+    <BlockWrapper className="my-6">
+      <div className="border border-separator bg-surface px-3.5 py-3">
         {/* biome-ignore lint/a11y/useMediaCaption: Notion audio has no caption tracks */}
         <audio src={url} controls preload="metadata" className="w-full" />
         <Caption caption={audio.caption} />
@@ -118,14 +118,14 @@ export function FileLike({
       ? content.external.url
       : `/api/notion/file/${block.id}`;
   return (
-    <BlockWrapper className="my-5">
+    <BlockWrapper className="my-6">
       <a
         href={url}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex min-h-11 items-center gap-2 rounded-md border border-separator px-4 text-callout text-ink transition-colors hover:border-link hover:text-link-hover"
+        className="inline-flex min-h-11 items-center gap-2 border border-separator px-4 text-callout text-ink transition-colors hover:border-ink hover:text-ink"
       >
-        <span aria-hidden="true">{kind === "pdf" ? "📄" : "📎"}</span>
+        <span aria-hidden="true">{kind === "pdf" ? "PDF" : "FILE"}</span>
         <span className="break-all">{name}</span>
         <span className="sr-only">（在新标签页打开）</span>
       </a>

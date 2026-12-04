@@ -9,11 +9,11 @@ export function Embed({ block }: { block: EmbedBlockObjectResponse }) {
         href={block.embed.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-14 items-center gap-3 rounded-md border border-separator px-4 py-3 text-callout transition-colors hover:border-link hover:text-link-hover"
+        className="flex min-h-14 items-center gap-3 border border-separator px-4 py-3 text-callout transition-colors hover:border-ink hover:text-ink"
       >
         <span
           aria-hidden="true"
-          className="grid size-8 shrink-0 place-items-center rounded-md bg-surface text-caption text-ink-secondary"
+          className="grid size-8 shrink-0 place-items-center rounded-[2px] bg-surface text-caption text-ink-secondary"
         >
           ↗
         </span>
@@ -21,7 +21,7 @@ export function Embed({ block }: { block: EmbedBlockObjectResponse }) {
           <span className="block truncate font-medium text-ink">
             {host || "外部嵌入"}
           </span>
-          <span className="block truncate text-caption text-ink-secondary">
+          <span className="block truncate font-mono text-[0.6875rem] text-ink-tertiary">
             {block.embed.url}
           </span>
         </span>

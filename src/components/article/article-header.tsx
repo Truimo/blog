@@ -1,8 +1,5 @@
-import {
-  ARTICLE_COLUMN_CLASS,
-  ARTICLE_HEADER_FRAME_CLASS,
-} from "@/components/article/article-layout";
-import { colorClass } from "@/lib/colors";
+import { ARTICLE_COLUMN_CLASS } from "@/components/article/article-layout";
+import { TitleText } from "@/components/article/title-text";
 import { formatDate } from "@/lib/time";
 import { clsxm } from "@/lib/utils";
 import type { PostMeta } from "@/types";
@@ -11,75 +8,51 @@ export function ArticleHeader({
   post,
   minutes,
   titleId = "post-title",
+  titleClassName = "text-display",
 }: {
   post: PostMeta;
   minutes: number;
   titleId?: string;
+  titleClassName?: string;
 }) {
-  const date = formatDate(post.date, "YYYY[ 年 ]MM[ 月 ]DD[ 日 ]");
+  const date = formatDate(post.date, "YYYY.MM.DD");
 
   return (
-    <header
-      className={clsxm(
-        ARTICLE_COLUMN_CLASS,
-        ARTICLE_HEADER_FRAME_CLASS,
-        "article-header border-separator border-b pb-7",
+    <header className={clsxm(ARTICLE_COLUMN_CLASS)}>
+      {post.category.name && (
+        <p className="font-mono text-label text-accent uppercase tracking-[0.1em]">
+          {post.category.name}
+        </p>
       )}
-    >
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-caption">
-        {post.category.name && (
-          <span
-            className={clsxm(
-              "font-medium",
-              colorClass(post.category.color) ?? "text-link",
-            )}
-          >
-            {post.category.name}
-          </span>
-        )}
-        {post.category.name && date && (
-          <span className="text-separator" aria-hidden="true">
-            /
-          </span>
-        )}
-        {date && (
-          <time className="text-ink-secondary" dateTime={post.date}>
-            {date}
-          </time>
-        )}
-      </div>
 
       <h1
-        className="mt-5 break-words text-balance font-bold text-display text-ink"
+        className={clsxm(
+          "mt-4 max-w-[36rem] text-pretty font-bold text-ink [overflow-wrap:anywhere]",
+          titleClassName,
+        )}
         id={titleId}
       >
-        {post.title}
+        <TitleText text={post.title} />
       </h1>
 
       {post.excerpt.length > 0 && (
-        <p className="mt-5 max-w-[34rem] break-words text-pretty text-[1.0625rem] text-ink-secondary leading-[1.75]">
+        <p className="mt-4 max-w-[34rem] break-words text-pretty text-[1.0625rem] text-ink-secondary leading-[1.75]">
           {post.excerpt}
         </p>
       )}
 
-      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-separator border-t pt-3.5 text-caption text-ink-secondary">
-        <span>
-          约 <span className="tabular-nums">{minutes}</span> 分钟阅读
-        </span>
+      <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-caption text-ink-tertiary tabular-nums">
+        {date && <time dateTime={post.date}>{date}</time>}
+        {date && <span aria-hidden="true">/</span>}
+        <span>{minutes} 分钟阅读</span>
         {post.tags.length > 0 && (
-          <span className="min-w-0 break-words">
-            <span className="sr-only">标签：</span>
-            {post.tags.map((tag, index) => (
-              <span key={tag.name}>
-                {index > 0 && (
-                  <span aria-hidden="true" className="mx-1 text-separator">
-                    ·
-                  </span>
-                )}
-                {tag.name}
-              </span>
-            ))}
-          </span>
+          <>
+            <span aria-hidden="true">/</span>
+            <span className="min-w-0 break-words">
+              <span className="sr-only">标签：</span>
+              {post.tags.map((tag) => tag.name).join(" · ")}
+            </span>
+          </>
         )}
       </div>
     </header>

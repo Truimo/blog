@@ -1,6 +1,5 @@
 import type { Route } from "next";
 import Link from "next/link";
-import { Category, Tags } from "@/components/post-meta";
 import { getPosts } from "@/lib/notion";
 import { formatDate } from "@/lib/time";
 import type { PostMeta } from "@/types";
@@ -57,47 +56,41 @@ export async function PostIndex({
     <>
       {degraded && (
         <p
-          className="mb-7 border-link border-l-2 pl-3 text-callout text-ink-secondary"
+          className="border-accent border-l-2 py-1 pl-3 text-callout text-ink-secondary"
           role="status"
         >
           这一页的地址已经失效，已经从最新一篇重新开始。
         </p>
       )}
 
-      <div className="relative">
-        <span
-          aria-hidden="true"
-          className="absolute inset-y-0 left-[3px] w-px bg-separator"
-        />
-        <div className="space-y-10">
-          {groups.map(([year, posts], groupIndex) => {
-            const headingId = `year-${year}`;
+      <div className="mt-2">
+        {groups.map(([year, posts], groupIndex) => {
+          const headingId = `year-${year}`;
 
-            return (
-              <section key={year} aria-labelledby={headingId}>
-                <h3
-                  className="relative sticky top-(--header-h) z-10 flex items-center gap-3 bg-canvas py-3 pl-6 font-medium text-caption text-ink-secondary tabular-nums tracking-[0.08em]"
-                  id={headingId}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-1/2 left-[3px] size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink ring-4 ring-canvas"
+          return (
+            <section
+              aria-labelledby={headingId}
+              className="grid gap-x-8 border-b border-separator py-7 first:pt-6 last:border-b-0 md:grid-cols-[7rem_minmax(0,1fr)_auto]"
+              key={year}
+            >
+              <h3
+                className="mb-5 font-mono text-[0.75rem] font-medium text-ink-secondary tabular-nums tracking-[0.08em] md:mb-0 md:pt-1"
+                id={headingId}
+              >
+                {year}
+              </h3>
+              <ol className="min-w-0">
+                {posts.map((post, index) => (
+                  <PostEntry
+                    featured={isLatestPage && groupIndex === 0 && index === 0}
+                    key={post.slug}
+                    post={post}
                   />
-                  {year}
-                </h3>
-                <ol>
-                  {posts.map((post, index) => (
-                    <PostEntry
-                      featured={isLatestPage && groupIndex === 0 && index === 0}
-                      key={post.slug}
-                      post={post}
-                    />
-                  ))}
-                </ol>
-              </section>
-            );
-          })}
-        </div>
+                ))}
+              </ol>
+            </section>
+          );
+        })}
       </div>
 
       <Pagination
@@ -150,69 +143,74 @@ function groupByYear(posts: PostMeta[]): [string, PostMeta[]][] {
 }
 
 function PostEntry({ post, featured }: { post: PostMeta; featured: boolean }) {
-  const dateLabel = formatDate(post.date, "YYYY 年 M 月 D 日");
+  const dateLabel =
+    formatDate(post.date, "YYYY [年] M [月] D [日]") || "未注明日期";
   const dayLabel = formatDate(post.date, "MM.DD") || "—";
+  const meta = [
+    ...(post.category.name ? [post.category.name] : []),
+    ...post.tags.map((tag) => tag.name),
+  ];
 
   return (
-    <li className="group relative pl-6">
-      <span
-        aria-hidden="true"
-        className="absolute top-[2.1rem] left-[3px] size-[5px] -translate-x-1/2 rounded-full border border-separator bg-canvas transition-colors group-focus-within:border-link group-focus-within:bg-link group-hover:border-link group-hover:bg-link"
-      />
-      <article className="border-separator/80 border-b py-6">
-        <div className="grid gap-x-5 gap-y-1 sm:grid-cols-[4.5rem_minmax(0,1fr)]">
-          <time
-            className="text-caption text-ink-secondary tabular-nums sm:pt-1"
-            dateTime={post.date || undefined}
+    <li className="group relative first:mt-0 [&+&]:mt-8">
+      <article className="grid gap-3 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-x-5">
+        <time
+          className="pt-0.5 font-mono text-caption text-ink-tertiary tabular-nums tracking-[0.02em] sm:pt-1"
+          dateTime={post.date || undefined}
+        >
+          {dayLabel}
+          <span className="sr-only">（{dateLabel}）</span>
+        </time>
+
+        <div className="min-w-0">
+          <h4
+            className={
+              featured
+                ? "max-w-[46rem] text-balance font-semibold text-ink text-[1.75rem] leading-[1.22] tracking-[-0.03em]"
+                : "max-w-[46rem] text-balance font-semibold text-ink text-[1.25rem] leading-[1.4] tracking-[-0.015em]"
+            }
           >
-            {dayLabel}
-            {dateLabel && <span className="sr-only">（{dateLabel}）</span>}
-          </time>
-          <div className="min-w-0">
-            <h4
+            <Link
+              className="transition-colors after:absolute after:inset-0 after:content-[''] group-focus-within:text-link-hover group-hover:text-link-hover"
+              href={`/post/${post.slug}`}
+            >
+              {post.title}
+            </Link>
+            {featured && (
+              <span className="ml-2 inline-flex translate-y-[-0.12em] items-center gap-1.5 align-middle font-mono font-medium text-label text-accent tracking-[0.08em]">
+                <span aria-hidden="true" className="size-1 bg-accent" />
+                最新
+              </span>
+            )}
+          </h4>
+
+          {post.excerpt && (
+            <p
               className={
                 featured
-                  ? "text-balance font-semibold text-ink text-title-2 leading-tight"
-                  : "text-balance font-semibold text-ink text-title-3 leading-snug"
+                  ? "mt-3 max-w-[42rem] line-clamp-3 text-callout text-ink-secondary leading-[1.7]"
+                  : "mt-1.5 max-w-[42rem] line-clamp-1 text-[0.875rem] text-ink-secondary leading-[1.65]"
               }
             >
-              <Link
-                className="transition-colors after:absolute after:inset-0 after:content-[''] group-focus-within:text-link group-hover:text-link"
-                href={`/post/${post.slug}`}
-              >
-                {post.title}
-              </Link>
-              {featured && (
-                <span className="ml-2 inline-flex items-center gap-1 align-middle font-medium text-caption text-link">
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 rounded-full bg-link"
-                  />
-                  最新
+              {post.excerpt}
+            </p>
+          )}
+
+          {meta.length > 0 && (
+            <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.75rem] text-ink-tertiary leading-5">
+              {post.category.name && <span>{post.category.name}</span>}
+              {post.category.name && post.tags.length > 0 && (
+                <span aria-hidden="true" className="text-separator-strong">
+                  /
                 </span>
               )}
-            </h4>
-            {post.excerpt && (
-              <p
-                className={
-                  featured
-                    ? "mt-3 line-clamp-3 text-body text-ink-secondary leading-relaxed"
-                    : "mt-2 line-clamp-2 text-callout text-ink-secondary leading-relaxed"
-                }
-              >
-                {post.excerpt}
-              </p>
-            )}
-            <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-ink-secondary">
-              {post.category.name && <Category category={post.category} />}
               {post.tags.length > 0 && (
-                <>
-                  {post.category.name && <span aria-hidden="true">·</span>}
-                  <Tags tags={post.tags} />
-                </>
+                <span className="min-w-0 truncate">
+                  {post.tags.map((tag) => tag.name).join(" · ")}
+                </span>
               )}
             </p>
-          </div>
+          )}
         </div>
       </article>
     </li>
@@ -230,8 +228,8 @@ function Pagination({
   currentCursor: string | undefined;
   trail: string[];
 }) {
-  const buttonClass =
-    "inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-separator px-5 text-callout text-ink transition-colors hover:border-link hover:text-link-hover sm:flex-none";
+  const linkClass =
+    "inline-flex min-h-11 items-center text-caption text-ink-secondary underline decoration-separator-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-ink";
 
   // 完整链条：来路（trail）+ 本页游标。第 1 页链条为空。
   const chain = currentCursor ? [...trail, currentCursor] : trail;
@@ -242,12 +240,12 @@ function Pagination({
   const nextHref = nextCursor ? buildHref([...chain, nextCursor]) : null;
 
   return (
-    <div className="mt-10 border-separator border-t pt-6">
+    <div className="mt-8 border-t border-separator pt-5">
       {!hasMore && (
-        <p className="mb-5 text-callout text-ink-secondary">
+        <p className="mb-4 text-caption text-ink-secondary">
           已经读到最早一篇。可以再去
           <Link
-            className="mx-1 text-link underline underline-offset-2 transition-colors hover:text-link-hover"
+            className="mx-1 text-ink underline decoration-separator-strong underline-offset-4 hover:decoration-ink"
             href="/friends"
           >
             朋友们的博客
@@ -256,19 +254,19 @@ function Pagination({
         </p>
       )}
       {(currentCursor || nextHref) && (
-        <nav aria-label="文章分页" className="flex flex-wrap gap-3">
-          {currentCursor && (
-            // 默认（无 JS / 预取关闭）就是普通文档导航，不依赖 history.back()
-            <Link className={buttonClass} href={prevHref} rel="prev">
+        <nav
+          aria-label="文章分页"
+          className="flex items-center justify-between gap-6"
+        >
+          {currentCursor ? (
+            <Link className={linkClass} href={prevHref} rel="prev">
               ← 上一页
             </Link>
+          ) : (
+            <span />
           )}
           {nextHref && (
-            <Link
-              className={`${buttonClass} sm:ml-auto`}
-              href={nextHref}
-              rel="next"
-            >
+            <Link className={linkClass} href={nextHref} rel="next">
               下一页 →
             </Link>
           )}
@@ -280,12 +278,12 @@ function Pagination({
 
 function EmptyState() {
   return (
-    <div className="border-separator border-t py-16">
+    <div className="border-b border-separator py-16">
       <p className="font-semibold text-ink text-title-3">文章还在路上</p>
       <p className="mt-2 max-w-md text-callout text-ink-secondary">
         这里暂时没有可读的内容。可以先去
         <Link
-          className="mx-1 text-link underline underline-offset-2 transition-colors hover:text-link-hover"
+          className="mx-1 text-ink underline decoration-separator-strong underline-offset-4 hover:decoration-ink"
           href="/friends"
         >
           朋友们的博客
@@ -305,37 +303,34 @@ export function PostIndexSkeleton() {
     <output
       aria-busy="true"
       aria-live="polite"
-      className="relative block motion-safe:animate-pulse"
+      className="mt-2 block motion-safe:animate-pulse"
     >
       <span className="sr-only">正在加载文章列表</span>
-      <span
-        aria-hidden="true"
-        className="absolute inset-y-0 left-[3px] w-px bg-separator"
-      />
-      <div className="pl-6">
-        <div className="skeleton-bar h-3 w-12" />
-      </div>
-      <ul className="mt-3 pl-6">
-        {SKELETON_ROWS.map((key, index) => (
-          <li className="border-separator/80 border-b py-6" key={key}>
-            <div className="grid gap-x-5 gap-y-1 sm:grid-cols-[4.5rem_minmax(0,1fr)]">
-              <div className="skeleton-bar h-3 w-12 sm:mt-1" />
+      <div className="border-b border-separator py-7 md:grid md:grid-cols-[7rem_minmax(0,1fr)_auto] md:gap-x-8">
+        <div className="mb-5 h-3 w-10 bg-skeleton md:mb-0 md:mt-1" />
+        <ul className="space-y-7">
+          {SKELETON_ROWS.map((key, index) => (
+            <li
+              key={key}
+              className="grid gap-3 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-x-5"
+            >
+              <div className="skeleton-bar mt-1 h-3 w-12" />
               <div>
                 <div
                   className={
                     index === 0
-                      ? "skeleton-bar h-6 w-3/4"
+                      ? "skeleton-bar h-7 w-3/4"
                       : "skeleton-bar h-5 w-2/3"
                   }
                 />
-                <div className="skeleton-bar mt-3 h-3 w-full" />
-                <div className="skeleton-bar mt-2 h-3 w-4/5" />
-                <div className="skeleton-bar mt-3 h-3 w-1/3" />
+                <div className="skeleton-bar mt-3 h-3 w-full max-w-[42rem]" />
+                <div className="skeleton-bar mt-2 h-3 w-4/5 max-w-[38rem]" />
+                <div className="skeleton-bar mt-3 h-2.5 w-1/4" />
               </div>
-            </div>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
     </output>
   );
 }

@@ -16,9 +16,9 @@ export function ToDo({ block }: { block: ToDoBlockObjectResponse }) {
       <span
         aria-hidden="true"
         className={clsxm(
-          "mt-[0.38em] inline-flex size-4 shrink-0 items-center justify-center border text-[0.625rem] leading-none",
+          "mt-[0.38em] inline-flex size-4 shrink-0 items-center justify-center rounded-[1px] border text-[0.625rem] leading-none",
           checked
-            ? "border-link bg-link text-button-fg"
+            ? "border-ink bg-ink text-canvas"
             : "border-separator-strong bg-transparent",
         )}
       >

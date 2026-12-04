@@ -1,44 +1,35 @@
-"use client";
-
-import { useState } from "react";
-
 /**
- * 友链头像：加载失败时退回首字母占位，而不是留一个空圆或破图框。
- * 只这一处需要浏览器事件，因此做成独立的最小客户端岛，
- * 友链页整体仍是 Server Component。
+ * 友链头像使用统一的字母/首字标记，而不是加载各家远程头像。
+ *
+ * 外链图片可能返回透明图、白底占位或防盗链页面，放在同一列里会
+ * 出现亮度、圆角与尺寸都不一致的空白块。这里用一个可预测的
+ * 40px 字符标记，既保留名单的辨识度，也不把第三方请求带进阅读页。
  */
 export function FriendAvatar({ src, name }: { src: string; name: string }) {
-  const [failed, setFailed] = useState(false);
-
-  if (failed) {
-    return (
-      <span
-        className="flex size-16 items-center justify-center rounded-full bg-canvas font-semibold text-ink-secondary text-title-3 ring-1 ring-separator"
-        aria-hidden="true"
-      >
-        {firstLetter(name)}
-      </span>
-    );
-  }
-
   return (
-    <span className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-canvas ring-1 ring-separator/60">
-      {/* biome-ignore lint/performance/noImgElement: external avatars from many hosts */}
-      <img
-        src={src}
-        alt=""
-        loading="lazy"
-        referrerPolicy="no-referrer"
-        className="size-16 object-cover"
-        onError={() => setFailed(true)}
-      />
+    <span
+      className="flex size-10 shrink-0 items-center justify-center rounded-[2px] bg-surface-sunken font-mono font-semibold text-ink-secondary text-[0.75rem] tracking-[0.03em] ring-1 ring-separator"
+      aria-hidden="true"
+      title={src ? undefined : name}
+    >
+      {initials(name)}
     </span>
   );
 }
 
-/** 取首字母：中日韩取首字，拉丁取首个大写字母 */
-function firstLetter(name: string): string {
+/** 中日韩取首字，拉丁取前两个词的首字母，单词名取前两个字符。 */
+function initials(name: string): string {
   const trimmed = name.trim();
   if (trimmed === "") return "?";
-  return trimmed.slice(0, 1).toUpperCase();
+  if (/[\u3400-\u9fff]/u.test(trimmed)) return trimmed.slice(0, 1);
+
+  const words = trimmed.split(/[\s_-]+/u).filter(Boolean);
+  if (words.length > 1) {
+    return words
+      .slice(0, 2)
+      .map((word) => word.slice(0, 1))
+      .join("")
+      .toUpperCase();
+  }
+  return trimmed.slice(0, 2).toUpperCase();
 }

@@ -109,18 +109,19 @@ export function CodeHighlighter({
 
   return (
     <figure className="code-card my-6">
-      <figcaption className="mb-3 flex items-center justify-between gap-4 border-separator/70 border-b pb-3 font-sans text-[0.6875rem] text-ink-secondary">
-        <span className="min-w-0 flex-1 font-medium tracking-[0.12em]">
+      <figcaption className="mb-3 flex items-center justify-between gap-4 border-b border-separator pb-3 font-sans text-[0.6875rem] text-ink-tertiary">
+        <span className="min-w-0 flex-1 font-mono font-medium tracking-[0.1em]">
           {language}
         </span>
         <button
           type="button"
           onClick={copy}
           className={clsxm(
-            "inline-flex min-h-11 min-w-16 items-center justify-center rounded-md border px-3 text-caption transition-colors",
+            "inline-flex min-h-11 items-center text-caption transition-colors",
+            "underline decoration-separator-strong underline-offset-4",
             copied
-              ? "border-link/60 text-link"
-              : "border-separator text-ink-secondary hover:border-link hover:text-link-hover",
+              ? "text-accent decoration-accent"
+              : "text-ink-secondary hover:text-ink hover:decoration-ink",
           )}
           aria-label={copied ? "代码已复制，再次复制" : "复制代码"}
         >
@@ -128,7 +129,7 @@ export function CodeHighlighter({
         </button>
       </figcaption>
       <section
-        className="scroll-thin overflow-auto focus-visible:rounded-sm"
+        className="scroll-thin overflow-auto"
         aria-label={`${language} 代码块，可用方向键横向滚动`}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: 可滚动代码块需要键盘访问
         tabIndex={0}

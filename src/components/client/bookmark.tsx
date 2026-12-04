@@ -10,7 +10,7 @@ interface BookmarkMeta {
 
 /**
  * Fetches bookmark metadata (title/description) from the server endpoint on
- * the client and renders a Notion-style link card. Falls back to the raw URL
+ * the client and renders a restrained link row. Falls back to the raw URL
  * host while loading or when the request fails.
  */
 export function BookmarkCard({
@@ -53,22 +53,28 @@ export function BookmarkCard({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex min-h-11 rounded-xl border border-separator bg-surface no-underline transition-colors hover:border-link"
+      className="grid min-h-14 grid-cols-[minmax(0,1fr)_3rem] border border-separator bg-surface no-underline transition-colors hover:border-ink"
     >
-      <div className="flex-[4] overflow-hidden px-4 pt-3.5 pb-4 text-left">
-        <p className="mb-1 min-h-6 overflow-hidden text-ellipsis whitespace-nowrap font-medium text-[14px] text-ink leading-5">
+      <div className="min-w-0 px-4 py-3.5 text-left">
+        <p className="overflow-hidden text-ellipsis whitespace-nowrap font-medium text-[0.875rem] text-ink leading-5">
           {title}
         </p>
         {description && (
-          <p className="line-clamp-2 text-[12px] text-ink-secondary leading-4">
+          <p className="mt-0.5 line-clamp-2 text-[0.75rem] text-ink-secondary leading-4">
             {description}
           </p>
         )}
-        <p className="mt-1.5 flex items-center gap-[3px] overflow-hidden text-ellipsis whitespace-nowrap text-[12px] text-ink-secondary leading-4">
+        <p className="mt-1.5 flex items-center gap-1 overflow-hidden text-ellipsis whitespace-nowrap font-mono text-[0.6875rem] text-ink-tertiary leading-4">
           <span>{url}</span>
           <ExternalLinkIcon />
         </p>
       </div>
+      <span
+        aria-hidden="true"
+        className="grid place-items-center border-l border-separator text-ink-tertiary"
+      >
+        <ExternalLinkIcon />
+      </span>
       <span className="sr-only">（在新标签页打开）</span>
     </a>
   );
