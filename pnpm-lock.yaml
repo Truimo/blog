@@ -10,7 +10,7 @@ importers:
     dependencies:
       '@notionhq/client':
         specifier: ^5.27.0
-        version: 5.34.0
+        version: 5.35.0
       '@shikijs/transformers':
         specifier: ^4.0.0
         version: 4.6.0
@@ -500,8 +500,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@notionhq/client@5.34.0':
-    resolution: {integrity: sha512-kNDZ6QAW13Lh0i44O5HKA4IqJR78zt/aQy/hf+8qlkPyeiHqVdEiLyxLbeyycCONZYH7swNxqDx8h7xwtToNaQ==}
+  '@notionhq/client@5.35.0':
+    resolution: {integrity: sha512-9Kna/zbrN6F3cL7+JNd22klVvnmZMFnQj2qN1MgWVs8cIwVDN04cU4lrbknsTevYMcBCotEQ1mK3xJYPIXdaDw==}
     engines: {node: '>=22'}
 
   '@shikijs/core@4.6.0':
@@ -1860,7 +1860,7 @@ snapshots:
   '@next/swc-win32-x64-msvc@16.5.0':
     optional: true
 
-  '@notionhq/client@5.34.0': {}
+  '@notionhq/client@5.35.0': {}
 
   '@shikijs/core@4.6.0':
     dependencies:
