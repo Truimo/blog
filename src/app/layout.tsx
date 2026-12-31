@@ -72,7 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         <Analytics />
         <Script
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           src={umamiScript}
           data-website-id={umamiId}
         />

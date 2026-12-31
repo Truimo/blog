@@ -5,8 +5,8 @@ import type {
   RichTextItemResponseCommon,
   TextRichTextItemResponse,
 } from "@notionhq/client/build/src/api-endpoints.js";
-import katex from "katex";
 import type { ReactNode } from "react";
+import { renderKatexToString } from "@/components/notion/katex-math";
 import { textAnnotationClasses, textColorClass } from "@/lib/colors";
 import { safeHref } from "@/lib/url";
 import { clsxm } from "@/lib/utils";
@@ -101,13 +101,17 @@ function Mention({
   );
 
   if (m.type === "custom_emoji") {
+    const emojiSrc = safeHref(m.custom_emoji.url);
+    if (!emojiSrc) return null;
     return (
       // biome-ignore lint/performance/noImgElement: tiny inline custom emoji
       <img
         className="notion-inline-icon inline-block object-contain"
         style={{ width: "1em", height: "1em" }}
-        src={m.custom_emoji.url}
+        src={emojiSrc}
         alt={m.custom_emoji.name}
+        loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
       />
     );
@@ -147,16 +151,7 @@ function InlineEquation({
 }: {
   equation: EquationRichTextItemResponse & RichTextItemResponseCommon;
 }) {
-  let html: string | null = null;
-  try {
-    html = katex.renderToString(equation.equation.expression, {
-      throwOnError: false,
-      displayMode: false,
-      strict: "ignore",
-    });
-  } catch {
-    html = null;
-  }
+  const html = renderKatexToString(equation.equation.expression, false);
   if (html === null) {
     return (
       <code

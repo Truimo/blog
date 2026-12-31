@@ -63,6 +63,10 @@ async function buildFeed(): Promise<string> {
 
 export async function GET() {
   return new Response(await buildFeed(), {
-    headers: { "Content-Type": "application/rss+xml; charset=utf-8" },
+    headers: {
+      "Content-Type": "application/rss+xml; charset=utf-8",
+      "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+      "X-Content-Type-Options": "nosniff",
+    },
   });
 }

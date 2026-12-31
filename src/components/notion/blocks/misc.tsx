@@ -55,16 +55,17 @@ export function LinkToPage({
 }: {
   target: LinkToPageBlockObjectResponse["link_to_page"];
 }) {
-  const id =
+  const rawId =
     target.type === "page_id"
       ? target.page_id
       : target.type === "database_id"
         ? target.database_id
         : target.comment_id;
+  const cleanId = rawId.replace(/[^0-9a-f]/gi, "");
   return (
     <BlockWrapper className="my-2">
       <a
-        href={`https://www.notion.so/${id.replaceAll("-", "")}`}
+        href={`https://www.notion.so/${cleanId}`}
         target="_blank"
         rel="noopener noreferrer"
         className="text-link underline underline-offset-2 transition-colors hover:text-link-hover"

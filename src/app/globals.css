@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "katex/dist/katex.min.css";
 
 /*
  * 浅小沫
@@ -97,11 +96,8 @@
 
 @font-face {
   font-family: "OperatorMonoSSmLig Nerd Font";
-  src:
-    url("/webfont/OperatorMonoSSmLigNerdFontAAEOPSLMDI-Book.woff2")
-    format("woff2"),
-    url("/webfont/OperatorMonoSSmLigNerdFontAAEOPSLMDI-Book.woff")
-    format("woff");
+  src: url("/webfont/OperatorMonoSSmLigNerdFontAAEOPSLMDI-Book.woff2")
+    format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -109,11 +105,8 @@
 
 @font-face {
   font-family: "OperatorMonoSSmLig Nerd Font";
-  src:
-    url("/webfont/OperatorMonoSSmLigNerdFontAAEOPSLMDI-Italic.woff2")
-    format("woff2"),
-    url("/webfont/OperatorMonoSSmLigNerdFontAAEOPSLMDI-Italic.woff")
-    format("woff");
+  src: url("/webfont/OperatorMonoSSmLigNerdFontAAEOPSLMDI-Italic.woff2")
+    format("woff2");
   font-weight: normal;
   font-style: italic;
   font-display: swap;

@@ -1,22 +1,13 @@
 import type { EquationBlockObjectResponse } from "@notionhq/client/build/src/api-endpoints.js";
-import katex from "katex";
 import { BlockWrapper } from "@/components/notion/blocks/layout";
+import { renderKatexToString } from "@/components/notion/katex-math";
 
 export function EquationBlock({
   block,
 }: {
   block: EquationBlockObjectResponse;
 }) {
-  let html: string | null = null;
-  try {
-    html = katex.renderToString(block.equation.expression, {
-      throwOnError: false,
-      displayMode: true,
-      strict: "ignore",
-    });
-  } catch {
-    html = null;
-  }
+  const html = renderKatexToString(block.equation.expression, true);
   return (
     <BlockWrapper className="my-5 py-3 text-center">
       <section

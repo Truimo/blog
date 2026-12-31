@@ -15,9 +15,17 @@ import type {
 } from "@notionhq/client/build/src/api-endpoints.js";
 import { Redis } from "@upstash/redis";
 import { cacheLife, cacheTag } from "next/cache";
+import { cache } from "react";
 import type { Block, PostMeta, PostQuery, PostsResponse } from "@/types";
 
 const { NOTION_KEY = "", NOTION_DATABASE_ID = "" } = process.env;
+
+const NOTION_CURSOR_PATTERN =
+  /^[0-9a-f]{32}$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_SLUG_LENGTH = 128;
+const INVALID_SLUG_CHARS = /[\s./\\?&#%<>:"'`|{}]/;
+const MAX_CONCURRENT_NOTION_FETCHES = 6;
+const NOTION_FETCH_TIMEOUT_MS = 10000;
 
 interface CachedHttpResponse {
   status: number;
@@ -57,66 +65,120 @@ function createRedis(): Redis | null {
 
 const redis = createRedis();
 
+let activeNotionFetches = 0;
+const fetchWaitQueue: (() => void)[] = [];
+
+async function withConcurrencyLimit<T>(task: () => Promise<T>): Promise<T> {
+  if (activeNotionFetches >= MAX_CONCURRENT_NOTION_FETCHES) {
+    await new Promise<void>((resolve) => {
+      fetchWaitQueue.push(resolve);
+    });
+  }
+  activeNotionFetches++;
+  try {
+    return await task();
+  } finally {
+    activeNotionFetches--;
+    const next = fetchWaitQueue.shift();
+    if (next) next();
+  }
+}
+
+function isCacheableNotionRequest(method: string, rawUrl: string): boolean {
+  try {
+    const pathname = new URL(rawUrl).pathname;
+    if (method === "GET") {
+      // 单块检索返回会过期的签名文件 URL，不进入 1 小时 Redis 缓存
+      return !/\/v1\/blocks\/[^/?]+$/.test(pathname);
+    }
+    if (method === "POST") {
+      // 数据源只读查询（POST /v1/data_sources/:id/query）同样缓存到 Redis
+      return /\/v1\/data_sources\/[^/?]+\/query$/.test(pathname);
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+const inFlightNotionCache = new Map<string, Promise<CachedHttpResponse>>();
+
+function toHttpResponse(entry: CachedHttpResponse): Response {
+  return new Response(entry.body, {
+    status: entry.status,
+    statusText: entry.statusText,
+    headers: entry.headers,
+  });
+}
+
+async function fetchWithTimeout(
+  url: Parameters<typeof fetch>[0],
+  init?: Parameters<typeof fetch>[1],
+): Promise<Response> {
+  const timeoutSignal = AbortSignal.timeout(NOTION_FETCH_TIMEOUT_MS);
+  const signal = init?.signal
+    ? AbortSignal.any([init.signal, timeoutSignal])
+    : timeoutSignal;
+  return withConcurrencyLimit(() => fetch(url, { ...init, signal }));
+}
+
 const notion = new Client({
   auth: NOTION_KEY,
   fetch: async (url, init) => {
     const method = (init?.method ?? "GET").toUpperCase();
+    const rawUrl = String(url);
 
-    if (method === "GET" && redis) {
-      const rawUrl = String(url);
-      let isSingleBlockRetrieve = false;
+    if (redis && isCacheableNotionRequest(method, rawUrl)) {
+      const serializedBody = typeof init?.body === "string" ? init.body : "";
+      const key = createSHA256Hash(`${method}:${rawUrl}:${serializedBody}`);
+
       try {
-        isSingleBlockRetrieve = /\/v1\/blocks\/[^/?]+$/.test(
-          new URL(rawUrl).pathname,
+        const cached = await redis.get<CachedHttpResponse>(key);
+        if (cached !== null) {
+          return toHttpResponse(cached);
+        }
+      } catch (err) {
+        console.warn(
+          "[notion] Redis read error, falling back to direct fetch:",
+          err,
         );
-      } catch {
-        isSingleBlockRetrieve = false;
       }
 
-      if (!isSingleBlockRetrieve) {
-        const key = createSHA256Hash(rawUrl);
-        try {
-          const cached = await redis.get<CachedHttpResponse>(key);
-          if (cached !== null) {
-            return new Response(cached.body, {
-              status: cached.status,
-              statusText: cached.statusText,
-              headers: cached.headers,
-            });
-          }
-        } catch (err) {
-          console.warn(
-            "[notion] Redis read error, falling back to direct fetch:",
-            err,
-          );
-        }
+      const existing = inFlightNotionCache.get(key);
+      if (existing) {
+        return toHttpResponse(await existing);
+      }
 
-        const response = await fetch(url, init);
+      const requestPromise = (async (): Promise<CachedHttpResponse> => {
+        const response = await fetchWithTimeout(url, init);
+        const body = await response.text();
+        const contentType = response.headers.get("content-type");
+        const entry: CachedHttpResponse = {
+          status: response.status,
+          statusText: response.statusText,
+          headers: contentType ? { "content-type": contentType } : {},
+          body,
+        };
+
         if (response.ok) {
           try {
-            const body = await response.clone().text();
-            const headers = Object.fromEntries(response.headers.entries());
-            await redis.set(
-              key,
-              {
-                status: response.status,
-                statusText: response.statusText,
-                headers: {
-                  "content-type": headers["content-type"],
-                },
-                body,
-              },
-              { ex: 3600 },
-            );
+            await redis.set(key, entry, { ex: 3600 });
           } catch (err) {
             console.warn("[notion] Redis write error:", err);
           }
         }
-        return response;
+        return entry;
+      })();
+
+      inFlightNotionCache.set(key, requestPromise);
+      try {
+        return toHttpResponse(await requestPromise);
+      } finally {
+        inFlightNotionCache.delete(key);
       }
     }
 
-    return fetch(url, init);
+    return fetchWithTimeout(url, init);
   },
 });
 
@@ -177,13 +239,26 @@ export const getPosts = async (
   cacheLife("hours");
   cacheTag("posts");
 
+  const normalizedCursor = query.cursor?.trim().toLowerCase();
+  if (
+    normalizedCursor !== undefined &&
+    !NOTION_CURSOR_PATTERN.test(normalizedCursor)
+  ) {
+    return {
+      posts: [],
+      nextCursor: null,
+      hasMore: false,
+      invalidCursor: true,
+    };
+  }
+
   try {
     const response = await notion.dataSources.query({
       data_source_id: databaseId,
       filter: { and: BASE_FILTER },
       sorts: [{ property: "Date", direction: "descending" }],
       page_size: query.pageSize,
-      start_cursor: query.cursor,
+      start_cursor: normalizedCursor,
     });
 
     const posts =
@@ -232,7 +307,7 @@ function isInvalidCursorError(error: unknown): boolean {
   return isNotionErrorCode(error, APIErrorCode.ValidationError);
 }
 
-export const getPost = async (slug: string): Promise<PostMeta | null> => {
+const getPostCached = async (slug: string): Promise<PostMeta | null> => {
   "use cache";
   cacheLife("hours");
   cacheTag("posts", `post-${slug}`);
@@ -256,6 +331,23 @@ export const getPost = async (slug: string): Promise<PostMeta | null> => {
   const page = response.results.find(isFullPage);
   return page ? getPageMeta(page) : null;
 };
+
+function isValidPostSlug(slug: string): boolean {
+  return (
+    slug.length > 0 &&
+    slug.length <= MAX_SLUG_LENGTH &&
+    !INVALID_SLUG_CHARS.test(slug)
+  );
+}
+
+/**
+ * 先拦截扫描器畸形路径（如 `.env`、`wp-login.php`），避免污染缓存与消耗 Notion API 配额；
+ * 同时用 React.cache 复用单次请求中 generateMetadata 与 PostContent 的同参读取。
+ */
+export const getPost = cache(async (slug: string): Promise<PostMeta | null> => {
+  if (!isValidPostSlug(slug)) return null;
+  return getPostCached(slug);
+});
 
 export const getAllPosts = async (): Promise<PostMeta[]> => {
   "use cache";

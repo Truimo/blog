@@ -26,6 +26,7 @@ export function Mermaid({ code }: { code: string }) {
         const mermaid = (await import("mermaid")).default;
         mermaid.initialize({
           startOnLoad: false,
+          securityLevel: "strict",
           theme: currentTheme,
           look: "handDrawn",
         });

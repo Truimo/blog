@@ -6,9 +6,18 @@ import { getBlockObject } from "@/lib/notion";
 
 export type NotionFileBlockType = "audio" | "file" | "image" | "pdf" | "video";
 
-const { NOTION_CREATOR_ID: CREATOR_ID = "your-creator-id" } = process.env;
+const CREATOR_ID = process.env.NOTION_CREATOR_ID?.trim() ?? "";
 const UUID_PATTERN =
   /^[0-9a-f]{32}$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isTrustedSignedUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 function isNotFoundNotionError(error: unknown): boolean {
   if (typeof error !== "object" || error === null) return false;
@@ -57,7 +66,11 @@ export async function notionFileResponse(
   allowedTypes: readonly NotionFileBlockType[],
   label: string,
 ): Promise<Response> {
-  if (!UUID_PATTERN.test(blockId)) {
+  if (
+    !UUID_PATTERN.test(blockId) ||
+    !CREATOR_ID ||
+    CREATOR_ID === "your-creator-id"
+  ) {
     return new Response("Not Found", { status: 404 });
   }
 
@@ -70,12 +83,15 @@ export async function notionFileResponse(
 
     for (const type of allowedTypes) {
       const url = signedFileUrl(block, type);
-      if (url) {
+      if (url && isTrustedSignedUrl(url)) {
         return new Response(null, {
           status: 302,
           headers: {
             Location: url,
-            "Cache-Control": "private, no-store",
+            // Notion S3 签名有效期约 1 小时，允许浏览器端私有缓存 5 分钟以减少重复代理请求
+            "Cache-Control": "private, max-age=300",
+            "Referrer-Policy": "no-referrer",
+            "X-Content-Type-Options": "nosniff",
           },
         });
       }

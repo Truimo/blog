@@ -35,7 +35,7 @@ export async function generateMetadata({
   const post = await getPost(slug);
   if (!post) return { title: "未找到文章" };
 
-  const canonical = `${blogLink}/post/${post.slug}`;
+  const canonical = `${blogLink}/post/${encodeURIComponent(post.slug)}`;
   const description =
     post.excerpt.length === 0
       ? `本篇文章有关：${post.title}，来自${blogDescription}。`
@@ -81,7 +81,7 @@ async function PostContent({
 
   const outline = buildOutline(blocks);
   const minutes = readingMinutes(blocks);
-  const canonical = `${blogLink}/post/${post.slug}`;
+  const canonical = `${blogLink}/post/${encodeURIComponent(post.slug)}`;
   const description =
     post.excerpt.length === 0
       ? `本篇文章有关：${post.title}，来自${blogDescription}。`

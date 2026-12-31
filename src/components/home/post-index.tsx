@@ -13,10 +13,26 @@ const SKELETON_ROWS = Array.from(
 );
 
 const TRAIL_SEPARATOR = ",";
+const MAX_TRAIL_DEPTH = 50;
+const CURSOR_PATTERN =
+  /^[0-9a-f]{32}$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function normalizeCursor(
+  raw: string | string[] | undefined,
+): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const trimmed = raw.trim().toLowerCase();
+  if (!trimmed) return undefined;
+  return trimmed;
+}
 
 function parseTrail(raw: string | string[] | undefined): string[] {
   if (typeof raw !== "string" || raw === "") return [];
-  return raw.split(TRAIL_SEPARATOR).filter((item) => item !== "");
+  return raw
+    .split(TRAIL_SEPARATOR)
+    .map((item) => item.trim().toLowerCase())
+    .filter((item) => CURSOR_PATTERN.test(item))
+    .slice(-MAX_TRAIL_DEPTH);
 }
 
 function buildHref(trail: string[]): Route {
@@ -40,6 +56,9 @@ async function loadPosts(cursor: string | undefined): Promise<
 > {
   if (!cursor) {
     return { ...(await getPosts({ pageSize: PAGE_SIZE })), degraded: false };
+  }
+  if (!CURSOR_PATTERN.test(cursor)) {
+    return { ...(await getPosts({ pageSize: PAGE_SIZE })), degraded: true };
   }
 
   const page = await getPosts({ pageSize: PAGE_SIZE, cursor });
@@ -75,7 +94,7 @@ export async function PostIndex({
   searchParams,
 }: Pick<PageProps<"/">, "searchParams">) {
   const { cursor, trail } = await searchParams;
-  const cursorStr = typeof cursor === "string" && cursor ? cursor : undefined;
+  const cursorStr = normalizeCursor(cursor);
   const trailList = parseTrail(trail);
 
   const data = await loadPosts(cursorStr);

@@ -12,7 +12,6 @@
   },
   "dependencies": {
     "@notionhq/client": "^5.35.2",
-    "@shikijs/transformers": "^4.8.3",
     "@upstash/redis": "^1.41.1",
     "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
@@ -23,8 +22,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "shiki": "^4.8.3",
-    "tailwind-merge": "^3.7.3",
-    "unfurl.js": "^6.4.0"
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

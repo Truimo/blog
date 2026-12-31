@@ -1,9 +1,14 @@
 import type { PageIconResponse } from "@notionhq/client/build/src/api-endpoints.js";
+import { safeHref } from "@/lib/url";
 
 const NOTION_ICONS_PREFIX = "https://www.notion.so/icons/";
 const ICON_STYLE = { width: "1em", height: "1em" } as const;
 
-function imgNode(src: string, srcSetDark?: string) {
+function imgNode(rawSrc: string, rawSrcSetDark?: string) {
+  const src = safeHref(rawSrc);
+  if (!src) return null;
+  const srcSetDark = rawSrcSetDark ? safeHref(rawSrcSetDark) : undefined;
+
   if (srcSetDark) {
     return (
       <picture>
@@ -17,6 +22,8 @@ function imgNode(src: string, srcSetDark?: string) {
           style={ICON_STYLE}
           src={src}
           alt=""
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
         />
       </picture>
@@ -29,6 +36,8 @@ function imgNode(src: string, srcSetDark?: string) {
       style={ICON_STYLE}
       src={src}
       alt=""
+      loading="lazy"
+      decoding="async"
       referrerPolicy="no-referrer"
     />
   );
