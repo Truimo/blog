@@ -20,8 +20,8 @@ import type { Block, PostMeta, PostQuery, PostsResponse } from "@/types";
 
 const { NOTION_KEY = "", NOTION_DATABASE_ID = "" } = process.env;
 
-const NOTION_CURSOR_PATTERN =
-  /^[0-9a-f]{32}$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Notion dataSources.query 游标为不透明令牌（如 `s:<uuid>:<uuid>` 或纯 UUID），保留原始大小写仅限制字符集与长度
+const NOTION_CURSOR_PATTERN = /^[A-Za-z0-9:_-]{1,256}$/;
 const MAX_SLUG_LENGTH = 128;
 const INVALID_SLUG_CHARS = /[\s./\\?&#%<>:"'`|{}]/;
 const MAX_CONCURRENT_NOTION_FETCHES = 6;
@@ -239,7 +239,7 @@ export const getPosts = async (
   cacheLife("hours");
   cacheTag("posts");
 
-  const normalizedCursor = query.cursor?.trim().toLowerCase();
+  const normalizedCursor = query.cursor?.trim();
   if (
     normalizedCursor !== undefined &&
     !NOTION_CURSOR_PATTERN.test(normalizedCursor)

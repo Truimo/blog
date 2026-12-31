@@ -14,14 +14,14 @@ const SKELETON_ROWS = Array.from(
 
 const TRAIL_SEPARATOR = ",";
 const MAX_TRAIL_DEPTH = 50;
-const CURSOR_PATTERN =
-  /^[0-9a-f]{32}$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Notion dataSources.query 游标为不透明令牌（如 `s:<uuid>:<uuid>`），保留原始大小写
+const CURSOR_PATTERN = /^[A-Za-z0-9:_-]{1,256}$/;
 
 function normalizeCursor(
   raw: string | string[] | undefined,
 ): string | undefined {
   if (typeof raw !== "string") return undefined;
-  const trimmed = raw.trim().toLowerCase();
+  const trimmed = raw.trim();
   if (!trimmed) return undefined;
   return trimmed;
 }
@@ -30,7 +30,7 @@ function parseTrail(raw: string | string[] | undefined): string[] {
   if (typeof raw !== "string" || raw === "") return [];
   return raw
     .split(TRAIL_SEPARATOR)
-    .map((item) => item.trim().toLowerCase())
+    .map((item) => item.trim())
     .filter((item) => CURSOR_PATTERN.test(item))
     .slice(-MAX_TRAIL_DEPTH);
 }
