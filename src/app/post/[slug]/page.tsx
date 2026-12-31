@@ -21,6 +21,8 @@ import {
 } from "@/lib/site-info";
 import type { Block } from "@/types";
 
+export const ensureStatic = "prefetch";
+
 export async function generateStaticParams() {
   const slugs = await getPostSlugs();
   return slugs.map((slug) => ({ slug }));

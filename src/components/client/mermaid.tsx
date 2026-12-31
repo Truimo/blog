@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 /**
  * Renders a Mermaid diagram on the client. The raw code is rendered first as a
@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 export function Mermaid({ code }: { code: string }) {
   const [svg, setSvg] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const instanceId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
 
   useEffect(() => {
     let cancelled = false;
@@ -29,7 +30,7 @@ export function Mermaid({ code }: { code: string }) {
           look: "handDrawn",
         });
         const { svg } = await mermaid.render(
-          `mermaid-${Math.random().toString(36).slice(2)}`,
+          `mermaid-${instanceId}-${ticket}`,
           code,
         );
         // 主题可能在渲染期间被切换，旧的这次结果直接丢弃，避免闪回
@@ -56,7 +57,7 @@ export function Mermaid({ code }: { code: string }) {
       cancelled = true;
       media.removeEventListener("change", onChange);
     };
-  }, [code]);
+  }, [code, instanceId]);
 
   return (
     <figure className="my-6">

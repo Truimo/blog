@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { copyText } from "@/lib/clipboard";
 import { clsxm } from "@/lib/utils";
 
@@ -21,9 +21,14 @@ export function CopyLinkButton({
   const [message, setMessage] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     return () => {
-      if (timer.current) clearTimeout(timer.current);
+      if (timer.current !== null) {
+        clearTimeout(timer.current);
+        timer.current = null;
+        setCopied(false);
+        setMessage("");
+      }
     };
   }, []);
 
@@ -32,8 +37,9 @@ export function CopyLinkButton({
       await copyText(link);
       setCopied(true);
       setMessage("链接已复制到剪贴板");
-      if (timer.current) clearTimeout(timer.current);
+      if (timer.current !== null) clearTimeout(timer.current);
       timer.current = setTimeout(() => {
+        timer.current = null;
         setCopied(false);
         setMessage("");
       }, 2000);

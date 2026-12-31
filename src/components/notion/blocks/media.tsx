@@ -6,6 +6,10 @@ import type {
   RichTextItemResponse,
   VideoBlockObjectResponse,
 } from "@notionhq/client/build/src/api-endpoints.js";
+import {
+  ActivityAudio,
+  ActivityVideo,
+} from "@/components/client/activity-media";
 import { BlockWrapper, InlineBlock } from "@/components/notion/blocks/layout";
 import { RichText } from "@/components/notion/rich-text";
 import { safeHref } from "@/lib/url";
@@ -64,8 +68,7 @@ export function Video({ block }: { block: VideoBlockObjectResponse }) {
   return (
     <BlockWrapper className="my-6">
       <figure className="mx-auto w-fit max-w-full">
-        {/* biome-ignore lint/a11y/useMediaCaption: Notion videos have no caption tracks */}
-        <video
+        <ActivityVideo
           src={url}
           controls
           playsInline
@@ -91,8 +94,12 @@ export function Audio({ block }: { block: AudioBlockObjectResponse }) {
   return (
     <BlockWrapper className="my-6">
       <div className="border-y border-separator py-3">
-        {/* biome-ignore lint/a11y/useMediaCaption: Notion audio has no caption tracks */}
-        <audio src={url} controls preload="metadata" className="w-full" />
+        <ActivityAudio
+          src={url}
+          controls
+          preload="metadata"
+          className="w-full"
+        />
         <Caption caption={audio.caption} />
       </div>
     </BlockWrapper>

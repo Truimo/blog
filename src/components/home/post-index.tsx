@@ -1,5 +1,6 @@
 import type { Route } from "next";
 import Link from "next/link";
+import { IntentPrefetchLink } from "@/components/client/intent-prefetch-link";
 import { getPosts } from "@/lib/notion";
 import { formatDate } from "@/lib/time";
 import type { PostMeta } from "@/types";
@@ -148,9 +149,13 @@ function PostRow({ post, featured }: { post: PostMeta; featured: boolean }) {
       <article className="post-row__item" data-featured={featured || undefined}>
         <div className="post-row__body">
           <h4 className="post-row__title">
-            <Link className="post-row__title-link" href={postHref(post)}>
+            <IntentPrefetchLink
+              className="post-row__title-link"
+              eager={featured}
+              href={postHref(post)}
+            >
               {post.title}
-            </Link>
+            </IntentPrefetchLink>
           </h4>
           {post.excerpt && <p className="post-row__excerpt">{post.excerpt}</p>}
           <p className="post-row__meta">
@@ -188,22 +193,30 @@ function Pagination({
       {(currentCursor || nextHref) && (
         <nav aria-label="文章分页" className="pagination">
           {currentCursor ? (
-            <Link className="pagination__link" href={prevHref} rel="prev">
+            <IntentPrefetchLink
+              className="pagination__link"
+              href={prevHref}
+              rel="prev"
+            >
               <span aria-hidden="true" className="pagination__arrow">
                 ←
               </span>
               较新文章
-            </Link>
+            </IntentPrefetchLink>
           ) : (
             <span />
           )}
           {nextHref && (
-            <Link className="pagination__link" href={nextHref} rel="next">
+            <IntentPrefetchLink
+              className="pagination__link"
+              href={nextHref}
+              rel="next"
+            >
               更早文章
               <span aria-hidden="true" className="pagination__arrow">
                 →
               </span>
-            </Link>
+            </IntentPrefetchLink>
           )}
         </nav>
       )}

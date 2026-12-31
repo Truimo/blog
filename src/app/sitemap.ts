@@ -1,8 +1,13 @@
 import type { MetadataRoute } from "next";
-import { getPosts } from "@/lib/notion";
+import { cacheLife, cacheTag } from "next/cache";
+import { getAllPosts } from "@/lib/notion";
 import { blogLink } from "@/lib/site-info";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("posts");
+
   const entries: MetadataRoute.Sitemap = [
     {
       url: blogLink,
@@ -17,27 +22,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    let cursor: string | null | undefined;
-    let hasMore = true;
-    while (hasMore) {
-      const response = await getPosts({
-        pageSize: 100,
-        cursor: cursor ?? undefined,
+    const posts = await getAllPosts();
+    for (const post of posts) {
+      const time =
+        post.date && !Number.isNaN(new Date(post.date).getTime())
+          ? new Date(post.date).toISOString()
+          : undefined;
+      entries.push({
+        url: `${blogLink}/post/${encodeURIComponent(post.slug)}`,
+        lastModified: time,
+        changeFrequency: "weekly",
       });
-      for (const post of response.posts) {
-        if (!post.slug) continue;
-        const time =
-          post.date && !Number.isNaN(new Date(post.date).getTime())
-            ? new Date(post.date).toISOString()
-            : undefined;
-        entries.push({
-          url: `${blogLink}/post/${encodeURIComponent(post.slug)}`,
-          lastModified: time,
-          changeFrequency: "weekly",
-        });
-      }
-      hasMore = response.hasMore;
-      cursor = response.nextCursor;
     }
   } catch {
     // Return the static entries if Notion is unreachable.

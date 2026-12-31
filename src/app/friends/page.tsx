@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { FriendDirectory } from "@/components/friends/friend-directory";
 import { blogLink, blogName, friends } from "@/lib/site-info";
 
+export const ensureStatic = "navigation";
+
 export const metadata: Metadata = {
   title: "友链",
   description: `${blogName} 的友情链接`,

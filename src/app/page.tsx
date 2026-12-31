@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { PostIndex, PostIndexSkeleton } from "@/components/home/post-index";
 import { blogLink, blogName, blogTagline, blogTitle } from "@/lib/site-info";
 
+export const ensureStatic = "shell";
+
 export const metadata = {
   title: { absolute: blogTitle },
   alternates: { canonical: blogLink },

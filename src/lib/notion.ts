@@ -257,12 +257,12 @@ export const getPost = async (slug: string): Promise<PostMeta | null> => {
   return page ? getPageMeta(page) : null;
 };
 
-export const getPostSlugs = async (): Promise<string[]> => {
+export const getAllPosts = async (): Promise<PostMeta[]> => {
   "use cache";
   cacheLife("hours");
   cacheTag("posts");
 
-  const slugs: string[] = [];
+  const posts: PostMeta[] = [];
   let cursor: string | null | undefined;
   let hasMore = true;
   while (hasMore) {
@@ -271,12 +271,21 @@ export const getPostSlugs = async (): Promise<string[]> => {
       cursor: cursor ?? undefined,
     });
     for (const post of response.posts) {
-      if (post.slug) slugs.push(post.slug);
+      if (post.slug) posts.push(post);
     }
     hasMore = response.hasMore;
     cursor = response.nextCursor;
   }
-  return slugs;
+  return posts;
+};
+
+export const getPostSlugs = async (): Promise<string[]> => {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("posts");
+
+  const posts = await getAllPosts();
+  return posts.map((post) => post.slug);
 };
 
 async function fetchBlocks(id: string): Promise<Block[]> {
