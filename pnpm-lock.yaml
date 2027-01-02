@@ -25,7 +25,7 @@ importers:
         version: 1.11.23
       katex:
         specifier: ^0.19.6
-        version: 0.19.6
+        version: 0.19.9
       mermaid:
         specifier: ^13.0.0
         version: 13.0.0
@@ -1099,8 +1099,8 @@ packages:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
 
-  katex@0.19.6:
-    resolution: {integrity: sha512-qGzJuAhb7s45cptNaUWwvDN2gPbsYpCcC5TfJDQGtPPCu4JJAAu15ajiBQUGbSODpgu1ZjDDPJoUEVtAONPdCw==}
+  katex@0.19.9:
+    resolution: {integrity: sha512-/AcbAURTmz/OL8JuwnwiinEIfUmOPcqsouXQU+dEhy47GG9a3nZCDNK7Zr+FWhvoKu7KDGjmlkbZhrZFsoHQ9Q==}
     hasBin: true
 
   lightningcss-android-arm64@1.33.0:
@@ -2076,7 +2076,7 @@ snapshots:
 
   jiti@2.7.0: {}
 
-  katex@0.19.6:
+  katex@0.19.9:
     dependencies:
       commander: 15.1.0
 
